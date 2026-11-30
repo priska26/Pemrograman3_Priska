@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Semester 5 - PEMROGRAMAN III - Priska</title>
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Tahoma, sans-serif; }
+
+    html, body {
+        height: 100%;
+        overflow: hidden;
+        background: #f0f2f5;
+    }
+
+    /* ============ LAYOUT UTAMA (GRID) ============ */
+    .app-container {
+        display: grid;
+        grid-template-rows: 55px 1fr;
+        grid-template-columns: 230px 1fr;
+        grid-template-areas:
+            "header header"
+            "sidebar main";
+        height: 100vh;
+    }
+
+    /* ============ HEADER ============ */
+    .app-header {
+        grid-area: header;
+        background: #111;
+        color: #fff;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 25px;
+        font-size: 14px;
+        font-weight: 500;
+        z-index: 100;
+        box-shadow: 0 2px 8px rgba(0,0,0,.25);
+    }
+    .app-header .center {
+        font-weight: 700;
+        letter-spacing: .8px;
+    }
+
+    /* ============ SIDEBAR ============ */
+    .app-sidebar {
+        grid-area: sidebar;
+        background: #e0e0e0;
+        padding: 18px 12px;
+        font-size: 13px;
+        color: #333;
+        border-right: 1px solid #d0d0d0;
+        overflow-y: auto;
+    }
+    .app-sidebar ul { list-style: none; }
+
+    .app-sidebar .menu-title {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #777;
+        margin: 16px 0 8px 12px;
+        font-weight: 700;
+    }
+
+    .app-sidebar li {
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        padding: 10px 12px;
+        border-radius: 6px;
+        transition: all .2s;
+        font-weight: 500;
+        user-select: none;
+    }
+    .app-sidebar li:hover {
+        background: rgba(255,255,255,.65);
+        color: #000;
+    }
+    .app-sidebar li.active {
+        background: #2a5298;
+        color: #fff;
+        font-weight: 700;
+        box-shadow: 0 2px 6px rgba(42,82,152,.35);
+    }
+    .app-sidebar li.dots {
+        cursor: default;
+        color: #888;
+        padding: 4px 12px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    .app-sidebar li.dots:hover { background: transparent; }
+
+    /* ============ MAIN CONTENT ============ */
+    .app-main {
+        grid-area: main;
+        background: #f0f2f5;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .app-main iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+        display: block;
+        background: #fff;
+    }
+
+    /* ============ DASHBOARD (WELCOME) ============ */
+    .welcome-page {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        padding: 40px 20px;
+        text-align: center;
+        background: linear-gradient(135deg, #f0f4ff 0%, #e8eeff 100%);
+        overflow-y: auto;
+    }
+    .welcome-page .hero-icon {
+        font-size: 72px;
+        margin-bottom: 16px;
+        line-height: 1;
+    }
+    .welcome-page h1 {
+        font-size: 30px;
+        color: #1e3c72;
+        margin-bottom: 10px;
+    }
+    .welcome-page > p {
+        font-size: 15px;
+        color: #555;
+        max-width: 620px;
+        margin-bottom: 8px;
+        line-height: 1.6;
+    }
+    .welcome-page .card-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 16px;
+        margin-top: 30px;
+        max-width: 900px;
+        width: 100%;
+    }
+    .welcome-page .card-item {
+        background: white;
+        padding: 22px 18px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(30,60,114,.08);
+        border-top: 4px solid #2a5298;
+        transition: transform .25s, box-shadow .25s;
+        cursor: pointer;
+        text-align: left;
+    }
+    .welcome-page .card-item:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 22px rgba(30,60,114,.15);
+    }
+    .welcome-page .card-item .icon {
+        font-size: 30px;
+        margin-bottom: 8px;
+    }
+    .welcome-page .card-item h3 {
+        font-size: 15px;
+        color: #1e3c72;
+        margin-bottom: 5px;
+    }
+    .welcome-page .card-item p {
+        font-size: 12px;
+        color: #777;
+        margin: 0;
+    }
+    .welcome-page .sub-info {
+        margin-top: 30px;
+        font-size: 12px;
+        color: #999;
+    }
+
+    /* ============ RESPONSIVE ============ */
+    @media(max-width: 768px) {
+        .app-container {
+            grid-template-columns: 1fr;
+            grid-template-areas:
+                "header"
+                "sidebar"
+                "main";
+            grid-template-rows: 55px auto 1fr;
+        }
+        .app-sidebar {
+            display: flex;
+            overflow-x: auto;
+            padding: 10px 12px;
+            border-right: none;
+            border-bottom: 1px solid #d0d0d0;
+        }
+        .app-sidebar ul {
+            display: flex;
+            gap: 6px;
+        }
+        .app-sidebar .menu-title,
+        .app-sidebar li.dots { display: none; }
+        .app-sidebar li {
+            margin: 0;
+            white-space: nowrap;
+            padding: 8px 12px;
+            font-size: 12px;
+        }
+    }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+
+    <!-- ============ HEADER ============ -->
+    <header class="app-header">
+        <div class="left">Semester 5</div>
+        <div class="center">PEMROGRAMAN III</div>
+        <div class="right">Priska</div>
+    </header>
+
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="app-sidebar">
+        <ul>
+            <li class="dots">UTS PEMROGRAMAN 3</li>
+
+            <div class="menu-title">Menu Utama</div>
+            <li data-target="dashboard" class="active">⌂ Dashboard</li>
+
+            <div class="menu-title">Daftar Tugas</div>
+            <li data-target="tugas1">📄 KIP Kuliah</li>
+            <li data-target="tugas2">📄 Pemilihan Tempat Magang</li>
+            <li data-target="tugas3">📄 Clustering Mahasiswa</li>
+            <li data-target="tugas4">📄 TRO Simulasi</li>
+        </ul>
+    </aside>
+
+    <!-- ============ MAIN CONTENT ============ -->
+    <main class="app-main" id="mainContent">
+
+        <!-- Dashboard / Welcome -->
+       <div class="welcome-page" id="page-dashboard">
+            <div class="hero-icon">🎓</div>
+            <h1>Selamat Datang</h1>
+            <p>Sistem kumpulan tugas <b>PEMROGRAMAN III — Semester 5</b></p>
+            <p>oleh <b>Priska</b>. Silakan pilih tugas pada menu sidebar.</p>
+
+            <div class="card-grid">
+                <div class="card-item" onclick="navigateTo('tugas1')">
+                    <div class="icon">🌳</div>
+                    <h3>KIP Kuliah</h3>
+                    <p>C4.5 + Clustering Spasial + SAW</p>
+                </div>
+                <div class="card-item" onclick="navigateTo('tugas2')">
+                    <div class="icon">🏆</div>
+                    <h3>Topsis</h3>
+                    <p>Sistem Pemilihan Tempat Magang</p>
+                </div>
+                <div class="card-item" onclick="navigateTo('tugas3')">
+                    <div class="icon">📦</div>
+                    <h3>Clustering</h3>
+                    <p>Geospatial Clustering Mahasiswa</p>
+                </div>
+                <div class="card-item" onclick="navigateTo('tugas4')">
+                    <div class="icon">🎲</div>
+                    <h3>Monte Carlo</h3>
+                    <p>Simulasi &amp; Pemodelan Probabilistik</p>
+                </div>
+            </div>
+
+            <div class="sub-info">© 2026 · PEMROGRAMAN III · Semester 5</div>
+        </div>
+
+        <!-- iframe untuk Tugas 1/2/3 -->
+        <iframe id="tugasFrame" style="display:none;" title="Konten Tugas"></iframe>
+
+    </main>
+
+</div>
+
+<script>
+// ============================================================
+// KONFIGURASI: setiap menu → sumber yang dimuat
+// ============================================================
+// PERHATIAN: Nama folder Anda pakai spasi ("tugas 1"),
+// jadi harus di-encode: "tugas%201"
+// ============================================================
+const PAGES = {
+    'dashboard': { type: 'inline', el: 'page-dashboard' },
+    'tugas1':    { type: 'iframe', src: 'tugas%201/index.html' },
+    'tugas2':    { type: 'iframe', src: 'tugas%202/index.php' },
+    'tugas3':    { type: 'iframe', src: 'tugas%203/index.php' },
+    'tugas4':    { type: 'iframe', src: 'tugas%204/index.html' }
+
+};
+
+// ============================================================
+// FUNGSI NAVIGASI
+// ============================================================
+function navigateTo(target) {
+    // 1. Update active state di sidebar
+    document.querySelectorAll('.app-sidebar li[data-target]').forEach(li => {
+        li.classList.toggle('active', li.dataset.target === target);
+    });
+
+    const config = PAGES[target];
+    if (!config) return;
+
+    const welcomeEl = document.getElementById('page-dashboard');
+    const frameEl   = document.getElementById('tugasFrame');
+
+    if (config.type === 'inline') {
+        // Tampilkan dashboard, sembunyikan iframe
+        welcomeEl.style.display = 'flex';
+        frameEl.style.display   = 'none';
+        frameEl.src = '';
+    } else {
+        // Sembunyikan dashboard, tampilkan iframe
+        welcomeEl.style.display = 'none';
+        frameEl.style.display   = 'block';
+        frameEl.src = config.src;
+    }
+}
+
+// ============================================================
+// EVENT LISTENER
+// ============================================================
+document.querySelectorAll('.app-sidebar li[data-target]').forEach(li => {
+    li.addEventListener('click', () => navigateTo(li.dataset.target));
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1908 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistem KIP Kuliah - C4.5, Clustering & SAW</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+/* ============================================================
+   BAGIAN 1: STYLE LAMA (TIDAK DIUBAH SAMA SEKALI)
+   ============================================================ */
+
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',sans-serif; }
+body { background:#f0f2f5; color:#333; line-height:1.6; }
+.container { max-width:1200px; margin:0 auto; padding:0 20px; }
+
+header { background:linear-gradient(135deg,#1e3c72,#2a5298); color:white; padding:30px 0; text-align:center; box-shadow:0 4px 10px rgba(0,0,0,.15); }
+header h1 { font-size:26px; margin-bottom:8px; }
+header p { font-size:14px; opacity:.9; }
+
+.tabs { background:white; box-shadow:0 2px 8px rgba(0,0,0,.08); position:sticky; top:0; z-index:100; }
+.tabs .container { display:flex; gap:5px; overflow-x:auto; }
+.tab-btn { padding:15px 18px; background:none; border:none; cursor:pointer; font-size:13px; font-weight:600; color:#666; border-bottom:3px solid transparent; transition:.3s; white-space:nowrap; }
+.tab-btn:hover { color:#2a5298; background:#f5f7fa; }
+.tab-btn.active { color:#2a5298; border-bottom-color:#2a5298; }
+
+.tab-content { display:none; padding:30px 0; animation:fadeIn .4s; }
+.tab-content.active { display:block; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(10px);} to{opacity:1;transform:translateY(0);} }
+h2 { color:#1e3c72; margin-bottom:15px; font-size:22px; }
+
+.loading { text-align:center; padding:50px; color:#2a5298; font-size:18px; font-weight:600; }
+.loading.hidden { display:none; }
+
+.stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:15px; margin-bottom:25px; }
+.stat-card { background:white; padding:25px; border-radius:12px; text-align:center; box-shadow:0 2px 10px rgba(0,0,0,.08); border-left:5px solid; transition:transform .3s; }
+.stat-card:hover { transform:translateY(-3px); }
+.stat-card h3 { font-size:32px; margin-bottom:5px; }
+.stat-card p { color:#666; font-size:13px; font-weight:600; }
+.stat-card.blue { border-color:#2a5298; } .stat-card.blue h3 { color:#2a5298; }
+.stat-card.green { border-color:#27ae60; } .stat-card.green h3 { color:#27ae60; }
+.stat-card.orange { border-color:#f39c12; } .stat-card.orange h3 { color:#f39c12; }
+.stat-card.red { border-color:#e74c3c; } .stat-card.red h3 { color:#e74c3c; }
+
+.charts-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(400px,1fr)); gap:20px; margin-bottom:25px; }
+.chart-card { background:white; padding:20px; border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,.08); margin-bottom:20px; }
+.chart-card h3 { color:#1e3c72; margin-bottom:15px; font-size:16px; }
+
+.table-wrapper { background:white; border-radius:12px; overflow-x:auto; box-shadow:0 2px 10px rgba(0,0,0,.08); margin-bottom:20px; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+thead { background:#1e3c72; color:white; }
+th { padding:12px 10px; text-align:left; font-size:12px; text-transform:uppercase; letter-spacing:.5px; }
+td { padding:10px; border-bottom:1px solid #eee; }
+tbody tr:hover { background:#f5f7fa; }
+
+.badge { display:inline-block; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:600; }
+.badge-green { background:#d4edda; color:#155724; }
+.badge-orange { background:#fff3cd; color:#856404; }
+.badge-red { background:#f8d7da; color:#721c24; }
+.badge-blue { background:#d1ecf1; color:#0c5460; }
+
+.info-card { background:white; padding:20px; border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,.08); margin-bottom:20px; }
+.info-card h3 { color:#1e3c72; margin-bottom:15px; font-size:16px; }
+.info-card p { margin-bottom:8px; font-size:14px; }
+
+.tree { padding:20px; overflow-x:auto; text-align:center; }
+.tree-node { display:inline-block; padding:10px 18px; background:#2a5298; color:white; border-radius:8px; font-weight:600; margin:5px; font-size:13px; }
+.tree-node.leaf.green { background:#27ae60; }
+.tree-node.leaf.orange { background:#f39c12; }
+.tree-node.leaf.red { background:#e74c3c; }
+.tree-branches { display:flex; justify-content:center; gap:20px; margin-top:15px; flex-wrap:wrap; }
+.branch { text-align:center; }
+.branch-label { font-size:12px; color:#666; font-weight:600; margin-bottom:5px; }
+
+.rules-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(350px,1fr)); gap:15px; }
+.rule-card { background:white; padding:18px; border-radius:10px; box-shadow:0 2px 10px rgba(0,0,0,.08); border-left:4px solid #2a5298; }
+.rule-card .rule-num { display:inline-block; background:#2a5298; color:white; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:600; margin-bottom:8px; }
+.rule-card p { font-size:14px; }
+
+footer { background:#1e3c72; color:white; text-align:center; padding:20px 0; margin-top:40px; font-size:13px; }
+
+@media(max-width:768px) {
+    header h1 { font-size:18px; }
+    .charts-grid { grid-template-columns:1fr; }
+    .tab-btn { padding:12px 12px; font-size:12px; }
+}
+
+/* ============================================================
+   BAGIAN 2: STYLE BARU (TAMBAHAN — TIDAK MENGGANGGU YANG LAMA)
+   ============================================================ */
+
+.card-c45 {
+    background: linear-gradient(135deg, #ffffff, #f8f9fc);
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.08);
+    margin-bottom: 20px;
+    border-top: 4px solid #2a5298;
+}
+.card-c45 h3 {
+    color: #1e3c72;
+    margin-bottom: 12px;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.card-c45 .formula {
+    background: #eef2f9;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    color: #2a5298;
+    margin: 10px 0;
+    border-left: 4px solid #2a5298;
+}
+
+#tabelMetrikLengkap td:nth-child(4) {
+    font-weight: 700;
+    color: #1e3c72;
+    background: #f0f4ff;
+}
+
+.metrik-evaluasi {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.confusion-wrapper {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.08);
+    margin-bottom: 20px;
+    overflow-x: auto;
+}
+.confusion-wrapper h3 {
+    color: #1e3c72;
+    margin-bottom: 15px;
+    font-size: 16px;
+}
+#confusionMatrix table {
+    width: auto;
+    margin: 0 auto;
+    border-collapse: collapse;
+}
+#confusionMatrix th {
+    background: #1e3c72;
+    color: white;
+    padding: 12px 18px;
+    text-align: center;
+    font-size: 12px;
+}
+#confusionMatrix td {
+    padding: 14px 22px;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+    border: 2px solid #e9ecef;
+    background: #f8f9fc;
+}
+#confusionMatrix td.diagonal {
+    background: #d4edda;
+    color: #155724;
+}
+#confusionMatrix td.salah {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.peta-wrapper {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.08);
+    overflow: hidden;
+    margin-bottom: 20px;
+    padding: 0;
+}
+.peta-wrapper iframe {
+    width: 100%;
+    height: 600px;
+    border: none;
+    display: block;
+}
+.peta-header {
+    padding: 18px 20px;
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    color: white;
+}
+.peta-header h3 { color: white; margin: 0; font-size: 16px; }
+.peta-header p  { font-size: 12px; opacity: .85; margin-top: 4px; }
+
+.wilayah-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+.wilayah-card {
+    background: white;
+    padding: 16px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.08);
+    border-left: 5px solid #2a5298;
+    transition: transform .3s;
+}
+.wilayah-card:hover { transform: translateY(-3px); }
+.wilayah-card.prioritas-tinggi { border-left-color: #e74c3c; }
+.wilayah-card.prioritas-sedang { border-left-color: #f39c12; }
+.wilayah-card.prioritas-rendah { border-left-color: #27ae60; }
+.wilayah-card h4 {
+    color: #1e3c72;
+    margin-bottom: 8px;
+    font-size: 15px;
+}
+.wilayah-card .koordinat {
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    color: #666;
+    background: #f5f7fa;
+    padding: 4px 8px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-bottom: 8px;
+}
+.wilayah-card .prioritas-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+.wilayah-card.prioritas-tinggi .prioritas-badge { background: #f8d7da; color: #721c24; }
+.wilayah-card.prioritas-sedang .prioritas-badge { background: #fff3cd; color: #856404; }
+.wilayah-card.prioritas-rendah .prioritas-badge { background: #d4edda; color: #155724; }
+
+.legend-inline {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    padding: 12px 16px;
+    background: #f8f9fc;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-size: 12px;
+}
+.legend-inline .item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.legend-inline .dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+}
+
+.alur-sistem {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin: 20px 0;
+}
+.alur-step {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.08);
+    text-align: center;
+    position: relative;
+    border-top: 4px solid #2a5298;
+}
+.alur-step .icon {
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+.alur-step h4 {
+    color: #1e3c72;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+.alur-step p {
+    font-size: 12px;
+    color: #666;
+}
+.alur-step .nomor {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #2a5298;
+    color: white;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 12px;
+}
+
+.tooltip {
+    position: relative;
+    display: inline-block;
+    border-bottom: 1px dotted #2a5298;
+    cursor: help;
+}
+.tooltip .tooltip-text {
+    visibility: hidden;
+    width: 200px;
+    background: #1e3c72;
+    color: white;
+    text-align: center;
+    padding: 8px;
+    border-radius: 6px;
+    position: absolute;
+    z-index: 1;
+    bottom: 125%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px;
+    opacity: 0;
+    transition: opacity .3s;
+}
+.tooltip:hover .tooltip-text {
+    visibility: visible;
+    opacity: 1;
+}
+
+.divider {
+    height: 2px;
+    background: linear-gradient(to right, transparent, #2a5298, transparent);
+    margin: 30px 0;
+    border: none;
+}
+
+.subtitle {
+    color: #666;
+    font-size: 13px;
+    margin-bottom: 15px;
+    font-style: italic;
+}
+
+.alert {
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+.alert-info {
+    background: #d1ecf1;
+    color: #0c5460;
+    border-left: 4px solid #17a2b8;
+}
+.alert-warning {
+    background: #fff3cd;
+    color: #856404;
+    border-left: 4px solid #ffc107;
+}
+.alert-success {
+    background: #d4edda;
+    color: #155724;
+    border-left: 4px solid #28a745;
+}
+.alert .icon-alert {
+    font-size: 18px;
+    line-height: 1;
+}
+
+.form-card {
+    background: white;
+    padding: 25px;
+    border-radius: 14px;
+    box-shadow: 0 4px 16px rgba(30, 60, 114, .08);
+    margin-bottom: 25px;
+    border-top: 4px solid #2a5298;
+}
+.form-card h3 {
+    color: #1e3c72;
+    font-size: 18px;
+    margin-bottom: 6px;
+}
+.form-card .subtitle {
+    margin-bottom: 20px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.form-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #2a5298;
+}
+.form-group input,
+.form-group select {
+    padding: 11px 14px;
+    border: 2px solid #e6ecf5;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #fafbfd;
+    transition: border-color .3s, box-shadow .3s;
+    outline: none;
+}
+.form-group input:focus,
+.form-group select:focus {
+    border-color: #2a5298;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(42, 82, 152, .12);
+}
+.form-group input::placeholder {
+    color: #a0a9b8;
+}
+
+.form-group.form-full {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    gap: 12px;
+    justify-content: flex-end;
+    margin-top: 8px;
+    padding-top: 16px;
+    border-top: 1px dashed #e6ecf5;
+}
+
+.btn-primary,
+.btn-secondary {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform .2s, box-shadow .2s, background .2s;
+    font-family: inherit;
+}
+.btn-primary {
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    color: white;
+    box-shadow: 0 4px 12px rgba(42, 82, 152, .25);
+}
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(42, 82, 152, .35);
+}
+.btn-secondary {
+    background: #f0f2f5;
+    color: #666;
+}
+.btn-secondary:hover {
+    background: #e4e7ec;
+    color: #333;
+}
+
+.result-box {
+    margin-top: 20px;
+    padding: 20px 24px;
+    border-radius: 12px;
+    border-left: 6px solid;
+    animation: fadeIn .5s;
+}
+.result-box h4 {
+    font-size: 16px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.result-box p {
+    margin: 6px 0;
+    font-size: 14px;
+}
+.result-box.result-green  { background: #d4edda; border-color: #27ae60; color: #155724; }
+.result-box.result-orange { background: #fff3cd; border-color: #f39c12; color: #856404; }
+.result-box.result-red    { background: #f8d7da; border-color: #e74c3c; color: #721c24; }
+.result-box.result-gray   { background: #e9ecef; border-color: #6c757d; color: #495057; }
+
+.result-kelas {
+    margin-top: 12px;
+    padding: 14px 18px;
+    background: rgba(255, 255, 255, .7);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.result-label {
+    font-size: 13px;
+    font-weight: 600;
+    opacity: .8;
+}
+.result-value {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: .5px;
+}
+.result-note {
+    margin-top: 12px;
+    font-size: 13px;
+    font-style: italic;
+    opacity: .85;
+}
+.result-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+}
+
+@media(max-width:768px) {
+    .form-card { padding: 18px; }
+    .form-group.form-full { flex-direction: column; }
+    .btn-primary, .btn-secondary { width: 100%; }
+    .result-kelas { flex-direction: column; align-items: flex-start; }
+}
+
+#tabelDataset code,
+#tabelRiwayat code {
+    font-family: 'Courier New', monospace;
+    background: #eef2f9;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #2a5298;
+    font-weight: 600;
+}
+
+.alasan-box {
+    margin-top: 18px;
+    padding: 18px 22px;
+    background: rgba(255, 255, 255, .75);
+    border-radius: 12px;
+    border-left: 4px solid rgba(0, 0, 0, .15);
+}
+
+.alasan-box h5 {
+    font-size: 15px;
+    margin-bottom: 10px;
+    color: #1e3c72;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.alasan-box p {
+    font-size: 13.5px;
+    line-height: 1.6;
+    margin-bottom: 10px;
+}
+
+.alasan-detail {
+    margin-top: 12px;
+    padding: 12px 16px;
+    background: rgba(255, 255, 255, .6);
+    border-radius: 8px;
+}
+
+.alasan-detail > p {
+    font-size: 13px;
+    font-weight: 600;
+    color: #2a5298;
+    margin-bottom: 8px;
+}
+
+.alasan-list {
+    list-style: none;
+    padding-left: 0;
+    margin: 0;
+}
+
+.alasan-list li {
+    font-size: 13px;
+    padding: 6px 10px 6px 28px;
+    margin-bottom: 4px;
+    background: white;
+    border-radius: 6px;
+    position: relative;
+    border-left: 3px solid #2a5298;
+}
+
+.alasan-list li::before {
+    content: "▸";
+    position: absolute;
+    left: 10px;
+    top: 6px;
+    color: #2a5298;
+    font-weight: 700;
+}
+
+.alasan-list li b {
+    color: #1e3c72;
+}
+
+.alasan-kesimpulan {
+    margin-top: 14px;
+    padding: 12px 16px;
+    background: #eef2f9;
+    border-radius: 8px;
+    font-size: 13.5px;
+    color: #1e3c72;
+    border-left: 4px solid #2a5298;
+}
+
+@media(max-width:768px) {
+    .alasan-box { padding: 14px 16px; }
+    .alasan-list li { font-size: 12px; padding: 5px 8px 5px 24px; }
+}
+
+/* ============================================ */
+/* WRAPPER AGAR LAYOUT LAMA TETAP BERFUNGSI      */
+/* ============================================ */
+.kip-wrapper .tab-content { padding: 0; }
+</style>
+</head>
+<body>
+
+    <!-- ============================================ -->
+    <!-- HEADER                                        -->
+    <!-- ============================================ -->
+    <header>
+        <div class="container">
+            <h1>🎓 Sistem Pendukung Keputusan KIP Kuliah</h1>
+            <p>Berbasis Data Spasial dengan Algoritma C4.5, Clustering, dan Metode SAW</p>
+        </div>
+    </header>
+
+    <!-- ============================================ -->
+    <!-- NAVIGASI TAB — URUTAN: Klasifikasi → Spasial  -->
+    <!-- → Clustering → Sistem Optimasi                -->
+    <!-- ============================================ -->
+    <nav class="tabs">
+        <div class="container">
+            <button class="tab-btn active" data-tab="dashboard">📊 Dashboard</button>
+            <button class="tab-btn" data-tab="dataset">📋 Dataset</button>
+            <button class="tab-btn" data-tab="c45">🌳 Klasifikasi C4.5</button>
+            <button class="tab-btn" data-tab="spasial">🗺️ Data Spasial</button>
+            <button class="tab-btn" data-tab="clustering">📦 Clustering</button>
+            <button class="tab-btn" data-tab="saw">🏆 Sistem Optimasi (SAW)</button>
+            <button class="tab-btn" data-tab="aturan">📜 Aturan</button>
+        </div>
+    </nav>
+
+    <main class="container">
+        <!-- Loading indicator -->
+        <div id="loading" class="loading">⏳ Memuat data dari Python...</div>
+
+        <!-- ============================================ -->
+        <!-- TAB 1: DASHBOARD                              -->
+        <!-- ============================================ -->
+        <section id="dashboard" class="tab-content active">
+            <h2>Dashboard Ringkasan</h2>
+
+            <div class="stats-grid">
+                <div class="stat-card blue"><h3 id="s-total">-</h3><p>Total Mahasiswa</p></div>
+                <div class="stat-card green"><h3 id="s-layak">-</h3><p>Layak</p></div>
+                <div class="stat-card orange"><h3 id="s-cukup">-</h3><p>Cukup Layak</p></div>
+                <div class="stat-card red"><h3 id="s-tidak">-</h3><p>Tidak Layak</p></div>
+            </div>
+
+            <div class="info-card">
+                <h3>📌 Informasi Model</h3>
+                <!-- entropy data acak/data yang tidak pasti -->
+                 <!-- root titik awal sebuah keputusan (ponon keputusan) -->
+                <p><strong>Entropy Total:</strong> <span id="s-entropy">-</span></p>
+                <p><strong>Root Terpilih:</strong> <span id="s-root">-</span></p>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card"><h3>Distribusi Kelas</h3><canvas id="chartKelas"></canvas></div>
+                <div class="chart-card"><h3>Information Gain</h3><canvas id="chartGain"></canvas></div>
+            </div>
+
+            <!-- Alur Sistem -->
+            <div class="divider"></div>
+            <h2>🔄 Alur Sistem</h2>
+            <div class="alur-sistem">
+                <div class="alur-step">
+                    <span class="nomor">1</span>
+                    <div class="icon">📊</div>
+                    <h4>Data Mahasiswa</h4>
+                    <p>30 sampel dengan 8 atribut</p>
+                </div>
+                <div class="alur-step">
+                    <span class="nomor">2</span>
+                    <div class="icon">🌳</div>
+                    <h4>Klasifikasi C4.5</h4>
+                    <p>Pohon keputusan + aturan IF-THEN</p>
+                </div>
+                <div class="alur-step">
+                    <span class="nomor">3</span>
+                    <div class="icon">🗺️</div>
+                    <h4>Clustering Spasial</h4>
+                    <p>K-Means 3 cluster prioritas wilayah</p>
+                </div>
+                <div class="alur-step">
+                    <span class="nomor">4</span>
+                    <div class="icon">🏆</div>
+                    <h4>Optimasi SAW</h4>
+                    <p>Perangkingan calon penerima KIP</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================ -->
+<!-- TAB 2: DATASET (dengan Form Input Manual)     -->
+<!-- ============================================ -->
+<section id="dataset" class="tab-content">
+    <h2>Dataset 30 Mahasiswa</h2>
+
+    <!-- ============================================ -->
+    <!-- FORM INPUT MANUAL                             -->
+    <!-- ============================================ -->
+    <div class="form-card">
+        <h3>➕ Tambah Data Mahasiswa Baru (Manual)</h3>
+        <p class="subtitle">Masukkan data mahasiswa untuk diprediksi kelayakannya menggunakan pohon keputusan C4.5</p>
+
+        <form id="formInput" class="form-grid">
+            <!-- Nama -->
+            <div class="form-group">
+                <label for="in-nama">👤 Nama Mahasiswa</label>
+                <input type="text" id="in-nama" placeholder="Contoh: Ahmad Fauzi" required>
+            </div>
+
+            <!-- NIM -->
+            <div class="form-group">
+                <label for="in-nim">🎓 NIM</label>
+                <input type="text" id="in-nim" placeholder="Contoh: 2024031" required>
+            </div>
+
+            <!-- Ekonomi -->
+            <div class="form-group">
+                <label for="in-ekonomi">💰 Kondisi Ekonomi</label>
+                <select id="in-ekonomi" required>
+                    <option value="">-- Pilih --</option>
+                    <option value="Rendah">Rendah</option>
+                    <option value="Sedang">Sedang</option>
+                    <option value="Tinggi">Tinggi</option>
+                </select>
+            </div>
+
+            <!-- Penghasilan -->
+            <div class="form-group">
+                <label for="in-penghasilan">💵 Penghasilan Orang Tua</label>
+                <select id="in-penghasilan" required>
+                    <option value="">-- Pilih --</option>
+                    <option value="Rendah">Rendah</option>
+                    <option value="Sedang">Sedang</option>
+                    <option value="Tinggi">Tinggi</option>
+                </select>
+            </div>
+
+            <!-- Tanggungan -->
+            <div class="form-group">
+                <label for="in-tanggungan">👨‍👩‍👧 Jumlah Tanggungan</label>
+                <select id="in-tanggungan" required>
+                    <option value="">-- Pilih --</option>
+                    <option value="Banyak">Banyak</option>
+                    <option value="Sedang">Sedang</option>
+                    <option value="Sedikit">Sedikit</option>
+                </select>
+            </div>
+
+            <!-- Bansos -->
+            <div class="form-group">
+                <label for="in-bansos">🤝 Penerima Bansos</label>
+                <select id="in-bansos" required>
+                    <option value="">-- Pilih --</option>
+                    <option value="Ya">Ya</option>
+                    <option value="Tidak">Tidak</option>
+                </select>
+            </div>
+
+            <!-- Data -->
+            <div class="form-group">
+                <label for="in-data">📄 Kelengkapan Data</label>
+                <select id="in-data" required>
+                    <option value="">-- Pilih --</option>
+                    <option value="Lengkap">Lengkap</option>
+                    <option value="Cukup">Cukup</option>
+                </select>
+            </div>
+
+            <!-- Akademik -->
+            <div class="form-group">
+                <label for="in-akademik">📚 Nilai Akademik</label>
+                <select id="in-akademik" required>
+                    <option value="">-- Pilih --</option>
+                    <option value="Baik">Baik</option>
+                    <option value="Cukup">Cukup</option>
+                </select>
+            </div>
+
+            <!-- Wilayah -->
+<div class="form-group">
+    <label for="in-wilayah">🗺️ Wilayah Kecamatan</label>
+    <select id="in-wilayah" required>
+        <option value="">-- Pilih --</option>
+        <option value="Alak">Alak</option>
+        <option value="Maulafa">Maulafa</option>
+        <option value="Oebobo">Oebobo</option>
+        <option value="Kelapa Lima">Kelapa Lima</option>
+        <option value="Kota Raja">Kota Raja</option>
+        <option value="Kota Lama">Kota Lama</option>
+    </select>
+</div>
+
+            <!-- Rekomendasi -->
+            <div class="form-group">
+                <label for="in-rekomendasi">✍️ Rekomendasi</label>
+                <select id="in-rekomendasi" required>
+                    <option value="">-- Pilih --</option>
+                    <option value="Ya">Ya</option>
+                    <option value="Tidak">Tidak</option>
+                </select>
+            </div>
+
+            <!-- Tombol -->
+            <div class="form-group form-full">
+                <button type="submit" class="btn-primary">🔍 Prediksi Kelayakan</button>
+                <button type="reset" class="btn-secondary">🔄 Reset</button>
+            </div>
+        </form>
+
+        <!-- Hasil prediksi muncul di sini -->
+        <div id="hasilPrediksi"></div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- RIWAYAT PREDIKSI MANUAL                       -->
+    <!-- ============================================ -->
+    <div id="riwayatPrediksiWrapper" style="display:none;">
+        <h3 class="section-mini-title">📋 Riwayat Prediksi Manual</h3>
+        <div class="table-wrapper">
+            <table id="tabelRiwayat">
+                <thead><tr>
+    <th>No</th><th>Nama</th><th>NIM</th><th>Wilayah</th><th>Ekonomi</th>
+    <th>Penghasilan</th><th>Tanggungan</th><th>Bansos</th>
+    <th>Data</th><th>Akademik</th><th>Rekomendasi</th><th>Hasil</th>
+</tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- TABEL DATASET UTAMA (dengan Nama & NIM)       -->
+    <!-- ============================================ -->
+    <h3 class="section-mini-title">📊 Dataset Asli (30 Mahasiswa)</h3>
+    <div class="table-wrapper">
+        <table id="tabelDataset">
+            <thead><tr>
+                <th>No</th><th>Nama</th><th>NIM</th>
+                <th>Ekonomi</th><th>Penghasilan</th><th>Tanggungan</th>
+                <th>Bansos</th><th>Data</th><th>Akademik</th>
+                <th>Rekomendasi</th><th>Kelas</th>
+            </tr></thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</section>
+
+        <!-- ============================================ -->
+        <!-- TAB 3: KLASIFIKASI C4.5                       -->
+        <!-- ============================================ -->
+        <section id="c45" class="tab-content">
+            <h2>🌳 Klasifikasi C4.5</h2>
+
+            <!-- Information Gain -->
+            <div class="info-card">
+                <h3>Information Gain</h3>
+                <div class="table-wrapper">
+                    <table id="tabelGain">
+                        <thead><tr><th>Atribut</th><th>Gain</th><th>Status</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Pohon Keputusan -->
+            <div class="info-card">
+                <h3>Pohon Keputusan</h3>
+                <div id="treeView" class="tree"></div>
+            </div>
+
+            <!-- Rumus C4.5 Murni -->
+            <div class="card-c45">
+                <h3>📐 Rumus C4.5 Murni</h3>
+                <div class="formula">Entropy(S) = -Σ pᵢ · log₂(pᵢ)</div>
+                <div class="formula">Gain(S,A) = Entropy(S) - Σ (|Sv|/|S|) · Entropy(Sv)</div>
+                <div class="formula">SplitInfo(S,A) = -Σ (|Sv|/|S|) · log₂(|Sv|/|S|)</div>
+                <div class="formula"><strong>GainRatio(S,A) = Gain(S,A) / SplitInfo(S,A)</strong></div>
+                <p class="subtitle">C4.5 memilih atribut berdasarkan Gain Ratio tertinggi (bukan Gain).</p>
+            </div>
+
+            <!-- Tabel Metrik Lengkap -->
+            <div class="info-card">
+                <h3>📊 Tabel Metrik C4.5 Lengkap</h3>
+                <div class="table-wrapper">
+                    <table id="tabelMetrikLengkap">
+                        <thead>
+                            <tr>
+                                <th>Atribut</th>
+                                <th>Gain</th>
+                                <th>Split Info</th>
+                                <th>Gain Ratio</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Evaluasi Model -->
+            <div class="divider"></div>
+            <h2>🎯 Evaluasi Model</h2>
+            <p class="subtitle">Mengukur performa klasifikasi C4.5 dengan Confusion Matrix & Cross-Validation</p>
+
+            <div id="metrikEvaluasi" class="metrik-evaluasi"></div>
+
+            <div class="confusion-wrapper">
+                <h3>Confusion Matrix</h3>
+                <div id="confusionMatrix"></div>
+            </div>
+
+            <div class="chart-card">
+                <h3>Precision / Recall / F1-Score per Kelas</h3>
+                <canvas id="chartEvaluasi"></canvas>
+            </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- TAB 4: DATA SPASIAL   -->
+        <!-- ============================================ -->
+        <section id="spasial" class="tab-content">
+            <h2>🗺️ Data Spasial Wilayah</h2>
+            <p class="subtitle">Pemetaan geografis 6 kecamatan di Kota Kupang berdasarkan cluster prioritas (C1/C2/C3)</p>
+
+            <!-- Legenda warna -->
+            <div class="legend-inline">
+                <div class="item"><div class="dot" style="background:#e74c3c"></div> C1 - Prioritas Tinggi</div>
+                <div class="item"><div class="dot" style="background:#f39c12"></div> C2 - Prioritas Sedang</div>
+                <div class="item"><div class="dot" style="background:#27ae60"></div> C3 - Prioritas Rendah</div>
+            </div>
+
+            <!-- Peta interaktif -->
+            <div class="peta-section">
+                <div class="peta-wrapper">
+                    <div class="peta-header">
+                        <h3>📍 Peta Interaktif Kecamatan</h3>
+                        <p>Klik marker untuk melihat detail data wilayah</p>
+                    </div>
+                    <iframe id="petaIframe" title="Peta Spasial Kecamatan"></iframe>
+                </div>
+            </div>
+
+            <!-- Kartu koordinat -->
+            <h3 class="section-mini-title">📌 Detail Koordinat per Kecamatan</h3>
+            <div class="wilayah-grid" id="wilayahGrid"></div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- TAB 5: CLUSTERING        -->
+        <!-- ============================================ -->
+        <section id="clustering" class="tab-content">
+            <h2>📦 Clustering Wilayah (K-Means)</h2>
+            <p class="subtitle">Pengelompokan 6 kecamatan menjadi 3 cluster prioritas berdasarkan data ekonomi & kelayakan</p>
+
+            <!-- Tabel wilayah -->
+            <div class="table-wrapper">
+                <table id="tabelWilayah">
+                    <thead><tr>
+                        <th>Kecamatan</th><th>Eko. Rendah</th><th>Eko. Sedang</th><th>Eko. Tinggi</th>
+                        <th>Layak</th><th>Cukup</th><th>Tidak</th><th>Prioritas</th>
+                    </tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <!-- Chart sebaran ekonomi -->
+            <div class="chart-card">
+                <h3>📈 Sebaran Ekonomi per Kecamatan</h3>
+                <canvas id="chartWilayah"></canvas>
+            </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- TAB 6: SISTEM OPTIMASI (SAW)                  -->
+        <!-- ============================================ -->
+        <section id="saw" class="tab-content">
+            <h2>🏆 Sistem Optimasi (SAW)</h2>
+            <p class="subtitle">Simple Additive Weighting — perangkingan calon penerima KIP Kuliah</p>
+
+            <div class="info-card">
+                <h3>Bobot Kriteria</h3>
+                <div class="table-wrapper">
+                    <table id="tabelBobot">
+                        <thead><tr><th>Kriteria</th><th>Bobot</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h3>Hasil Perangkingan</h3>
+                <div class="table-wrapper">
+                    <table id="tabelSAW">
+                        <thead><tr><th>Rank</th><th>Nama</th><th>Wilayah</th><th>Nilai SAW</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h3>Grafik Perangkingan</h3>
+                <canvas id="chartSAW"></canvas>
+            </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- TAB 7: ATURAN                                 -->
+        <!-- ============================================ -->
+        <section id="aturan" class="tab-content">
+            <h2>📜 Aturan Keputusan C4.5</h2>
+            <div id="rulesList" class="rules-grid"></div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>© 2026 Sistem KIP Kuliah | C4.5 + Clustering + SAW</p>
+        </div>
+    </footer>
+
+    <!-- ============================================ -->
+    <!-- TEMPLATE PETA.HTML (disimpan utk iframe)      -->
+    <!-- ============================================ -->
+    <template id="petaTemplate">
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Peta Spasial Prioritas KIP Kuliah</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        body { margin:0; font-family:'Segoe UI',sans-serif; }
+        header { background:linear-gradient(135deg,#1e3c72,#2a5298); color:white; padding:20px; text-align:center; }
+        #peta { height: calc(100vh - 200px); }
+        .legend { background:white; padding:12px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,.2); }
+        .legend-item { display:flex; align-items:center; margin:5px 0; font-size:13px; }
+        .legend-dot { width:15px; height:15px; border-radius:50%; margin-right:8px; }
+        #infoPanel { position:absolute; top:80px; right:20px; z-index:1000; background:white;
+                     padding:15px; border-radius:10px; box-shadow:0 4px 15px rgba(0,0,0,.2); display:none; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🗺️ Peta Spasial Prioritas KIP Kuliah</h1>
+        <p>Sebaran Wilayah Berdasarkan Cluster Prioritas (K-Means)</p>
+    </header>
+    <div id="peta"></div>
+    <div id="infoPanel"></div>
+
+   <script>
+    // Inisialisasi peta
+    const peta = L.map('peta').setView([-10.1776, 123.6000], 13);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap'
+    }).addTo(peta);
+
+    const warnaCluster = {
+        'C1 - Prioritas Tinggi': '#e74c3c',
+        'C2 - Prioritas Sedang': '#f39c12',
+        'C3 - Prioritas Rendah': '#27ae60'
+    };
+
+    // Grup marker — dipakai agar bisa clear & redraw
+    const markerGroup = L.layerGroup().addTo(peta);
+
+    // Fungsi untuk menggambar ulang marker dari data wilayah
+    function gambarMarker(wilayah) {
+        // Kosongkan marker lama
+        markerGroup.clearLayers();
+
+        wilayah.forEach(w => {
+            const warna = warnaCluster[w.Prioritas];
+
+            L.circleMarker([w.Latitude, w.Longitude], {
+                radius: 10 + w.Layak * 3,
+                fillColor: warna,
+                color: '#fff',
+                weight: 2,
+                opacity: 1,
+                fillOpacity: 0.8
+            })
+            .addTo(markerGroup)
+            .bindPopup(`
+                <h3>${w.Kecamatan}</h3>
+                <hr>
+                <b>Prioritas:</b> ${w.Prioritas}<br>
+                <b>Cluster:</b> ${w.Cluster}<br>
+                <hr>
+                <b>Ekonomi Rendah:</b> ${w.Ekonomi_Rendah}<br>
+                <b>Ekonomi Sedang:</b> ${w.Ekonomi_Sedang}<br>
+                <b>Ekonomi Tinggi:</b> ${w.Ekonomi_Tinggi}<br>
+                <hr>
+                <b>Layak:</b> ${w.Layak}<br>
+                <b>Cukup Layak:</b> ${w.Cukup_Layak}<br>
+                <b>Tidak Layak:</b> ${w.Tidak_Layak}
+            `)
+            .on('click', () => tampilInfo(w));
+        });
+    }
+
+    // Load awal dari JSON
+    fetch('hasil_kip_lengkap.json')
+        .then(r => r.json())
+        .then(data => gambarMarker(data.wilayah));
+
+    // Legenda warna
+    const legend = L.control({ position: 'bottomright' });
+    legend.onAdd = () => {
+        const div = L.DomUtil.create('div', 'legend');
+        div.innerHTML = '<b>Prioritas Wilayah</b>' +
+            Object.entries(warnaCluster).map(([label, color]) =>
+                `<div class="legend-item">
+                    <div class="legend-dot" style="background:${color}"></div>
+                    ${label}
+                </div>`
+            ).join('');
+        return div;
+    };
+    legend.addTo(peta);
+
+    // ✨ TERIMA PESAN UPDATE DARI PARENT (index.html)
+    window.addEventListener('message', (event) => {
+        if (event.data && event.data.type === 'updateWilayah') {
+            console.log('🔄 Peta menerima update wilayah:', event.data.wilayah);
+            gambarMarker(event.data.wilayah);
+        }
+    });
+
+    // Panel info saat marker diklik
+    function tampilInfo(w) {
+        const panel = document.getElementById('infoPanel');
+        panel.style.display = 'block';
+        panel.innerHTML = `
+            <h3>${w.Kecamatan}</h3>
+            <p><b>Prioritas:</b> ${w.Prioritas}</p>
+            <p><b>Cluster:</b> ${w.Cluster}</p>
+            <p><b>Layak:</b> ${w.Layak} | <b>Cukup:</b> ${w.Cukup_Layak} | <b>Tidak:</b> ${w.Tidak_Layak}</p>
+        `;
+    }
+</script>
+</body>
+</html>
+    </template>
+
+    <!-- ============================================ -->
+    <!-- SCRIPT.JS DIGABUNG INLINE                     -->
+    <!-- ============================================ -->
+    <script>
+// ============================================================
+// SISTEM PENDUKUNG KEPUTUSAN KIP KULIAH
+// ============================================================
+
+let DATA = null;
+let DATA_LENGKAP = null;
+
+// ============================================================
+// BAGIAN A — LOAD DATA & NAVIGASI TAB
+// ============================================================
+
+async function loadData() {
+    try {
+        const res = await fetch('hasil_kip.json');
+        if (!res.ok) {
+            throw new Error('File hasil_kip.json belum dibuat. Jalankan: python hitung_kip.py');
+        }
+        DATA = await res.json();
+
+        document.getElementById('loading').classList.add('hidden');
+        renderAll();
+        initTabs();
+        loadDataLengkap();
+
+    } catch (err) {
+        document.getElementById('loading').innerHTML =
+            '❌ ' + err.message +
+            '<br><br><strong>Tips:</strong> Jalankan lewat local server:<br>' +
+            '<code>python -m http.server 8000</code><br>' +
+            'lalu buka <code>http://localhost:8000</code>';
+        console.error(err);
+    }
+}
+
+async function loadDataLengkap() {
+    try {
+        const res = await fetch('hasil_kip_lengkap.json');
+        if (!res.ok) throw new Error('hasil_kip_lengkap.json belum dibuat');
+        DATA_LENGKAP = await res.json();
+
+        renderMetrikLengkap(DATA_LENGKAP.metrik_c45);
+        renderEvaluasi(DATA_LENGKAP.evaluasi);
+        renderKartuWilayah(DATA_LENGKAP.wilayah);
+
+    } catch (e) {
+        console.warn('⚠️ hasil_kip_lengkap.json belum ada:', e.message);
+    }
+}
+
+function initTabs() {
+    const buttons = document.querySelectorAll('.tab-btn');
+    const contents = document.querySelectorAll('.tab-content');
+
+    buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            buttons.forEach(b => b.classList.remove('active'));
+            contents.forEach(c => c.classList.remove('active'));
+
+            btn.classList.add('active');
+            const target = document.getElementById(btn.dataset.tab);
+            if (target) target.classList.add('active');
+        });
+    });
+}
+
+// ============================================================
+// BAGIAN B — RENDER KOMPONEN LAMA
+// ============================================================
+
+function renderAll() {
+    renderDashboard();
+    renderDataset();
+    renderC45();
+    renderClustering();
+    renderSAW();
+    renderRules();
+}
+
+function renderDashboard() {
+    const r = DATA.ringkasan;
+
+    document.getElementById('s-total').textContent   = r.total_mahasiswa;
+    document.getElementById('s-layak').textContent   = r.layak;
+    document.getElementById('s-cukup').textContent   = r.cukup_layak;
+    document.getElementById('s-tidak').textContent   = r.tidak_layak;
+    document.getElementById('s-entropy').textContent = r.entropy_total;
+    document.getElementById('s-root').textContent    = `${r.root_atribut} (Gain = ${r.root_gain})`;
+
+    new Chart(document.getElementById('chartKelas'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Layak', 'Cukup Layak', 'Tidak Layak'],
+            datasets: [{
+                data: [r.layak, r.cukup_layak, r.tidak_layak],
+                backgroundColor: ['#27ae60', '#f39c12', '#e74c3c']
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+    });
+
+    const gainsData = DATA.gains || DATA.metrik_c45 || [];
+
+    new Chart(document.getElementById('chartGain'), {
+        type: 'bar',
+        data: {
+            labels: gainsData.map(g => g.atribut),
+            datasets: [{
+                label: 'Gain',
+                data: gainsData.map(g => g.gain),
+                backgroundColor: gainsData.map((g, i) =>
+                    i === 0 ? '#e74c3c' : '#3498db')
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { x: { beginAtZero: true } }
+        }
+    });
+}
+
+function renderDataset() {
+    const tbody = document.querySelector('#tabelDataset tbody');
+    tbody.innerHTML = DATA.dataset.map(d => `
+        <tr>
+            <td>${d.No}</td>
+            <td><strong>${d.Nama || '-'}</strong></td>
+            <td><code>${d.NIM || '-'}</code></td>
+            <td>${d.Ekonomi}</td>
+            <td>${d.Penghasilan}</td>
+            <td>${d.Tanggungan}</td>
+            <td>${d.Bansos}</td>
+            <td>${d.Data}</td>
+            <td>${d.Akademik}</td>
+            <td>${d.Rekomendasi}</td>
+            <td>${badgeKelas(d.Kelas)}</td>
+        </tr>
+    `).join('');
+}
+
+function badgeKelas(kelas) {
+    if (kelas === 'Layak')       return `<span class="badge badge-green">${kelas}</span>`;
+    if (kelas === 'Cukup Layak') return `<span class="badge badge-orange">${kelas}</span>`;
+    return `<span class="badge badge-red">${kelas}</span>`;
+}
+
+function renderC45() {
+    const gainsData = DATA.gains || DATA.metrik_c45 || [];
+
+    const tbody = document.querySelector('#tabelGain tbody');
+    tbody.innerHTML = gainsData.map((g, i) => `
+        <tr>
+            <td>${g.atribut}</td>
+            <td><strong>${g.gain.toFixed(3)}</strong></td>
+            <td>${i === 0
+                ? '<span class="badge badge-red">ROOT</span>'
+                : '<span class="badge badge-blue">-</span>'}</td>
+        </tr>
+    `).join('');
+
+    renderTree(DATA.pohon, document.getElementById('treeView'));
+}
+
+function renderTree(node, container) {
+    container.innerHTML = '';
+    container.appendChild(buildTreeElement(node));
+}
+
+function buildTreeElement(node) {
+    const wrapper = document.createElement('div');
+    wrapper.style.display = 'inline-block';
+    wrapper.style.textAlign = 'center';
+
+    if (node.leaf) {
+        const leaf = document.createElement('div');
+        leaf.className = 'tree-node leaf ' + (
+            node.leaf === 'Layak'       ? 'green'  :
+            node.leaf === 'Cukup Layak' ? 'orange' : 'red'
+        );
+        leaf.textContent = node.leaf;
+        wrapper.appendChild(leaf);
+    } else {
+        const root = document.createElement('div');
+        root.className = 'tree-node';
+        root.textContent = node.attribute;
+        wrapper.appendChild(root);
+
+        const branches = document.createElement('div');
+        branches.className = 'tree-branches';
+
+        for (const [val, child] of Object.entries(node.children)) {
+            const branch = document.createElement('div');
+            branch.className = 'branch';
+
+            const label = document.createElement('div');
+            label.className = 'branch-label';
+            label.textContent = val;
+            branch.appendChild(label);
+
+            branch.appendChild(buildTreeElement(child));
+            branches.appendChild(branch);
+        }
+        wrapper.appendChild(branches);
+    }
+    return wrapper;
+}
+
+function renderClustering() {
+    const tbody = document.querySelector('#tabelWilayah tbody');
+    tbody.innerHTML = DATA.wilayah.map(w => `
+        <tr>
+            <td><strong>${w.Kecamatan}</strong></td>
+            <td>${w.Ekonomi_Rendah}</td>
+            <td>${w.Ekonomi_Sedang}</td>
+            <td>${w.Ekonomi_Tinggi}</td>
+            <td>${w.Layak}</td>
+            <td>${w.Cukup_Layak}</td>
+            <td>${w.Tidak_Layak}</td>
+            <td>${badgePrioritas(w.Prioritas)}</td>
+        </tr>
+    `).join('');
+
+    new Chart(document.getElementById('chartWilayah'), {
+        type: 'bar',
+        data: {
+            labels: DATA.wilayah.map(w => w.Kecamatan),
+            datasets: [
+                { label: 'Ekonomi Rendah', data: DATA.wilayah.map(w => w.Ekonomi_Rendah), backgroundColor: '#e74c3c' },
+                { label: 'Ekonomi Sedang', data: DATA.wilayah.map(w => w.Ekonomi_Sedang), backgroundColor: '#f39c12' },
+                { label: 'Ekonomi Tinggi', data: DATA.wilayah.map(w => w.Ekonomi_Tinggi), backgroundColor: '#27ae60' }
+            ]
+        },
+        options: {
+            responsive: true,
+            scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } },
+            plugins: { legend: { position: 'bottom' } }
+        }
+    });
+}
+
+function badgePrioritas(p) {
+    if (p.includes('C1')) return `<span class="badge badge-red">${p}</span>`;
+    if (p.includes('C2')) return `<span class="badge badge-orange">${p}</span>`;
+    return `<span class="badge badge-green">${p}</span>`;
+}
+
+function renderSAW() {
+    const tb = document.querySelector('#tabelBobot tbody');
+    tb.innerHTML = DATA.bobot.map(b => `
+        <tr><td>${b.kriteria}</td><td><strong>${b.bobot}</strong></td></tr>
+    `).join('');
+
+    const ts = document.querySelector('#tabelSAW tbody');
+    ts.innerHTML = DATA.saw.map(s => `
+        <tr>
+            <td><strong>#${s.Ranking}</strong></td>
+            <td>${s.Nama}</td>
+            <td>${s.Wilayah}</td>
+            <td><strong>${s.Nilai_SAW.toFixed(3)}</strong></td>
+        </tr>
+    `).join('');
+
+    new Chart(document.getElementById('chartSAW'), {
+        type: 'bar',
+        data: {
+            labels: DATA.saw.map(s => s.Nama),
+            datasets: [{
+                label: 'Nilai SAW',
+                data: DATA.saw.map(s => s.Nilai_SAW),
+                backgroundColor: ['#27ae60', '#2ecc71', '#f39c12', '#e67e22', '#e74c3c']
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, max: 1 } }
+        }
+    });
+}
+
+function renderRules() {
+    const container = document.getElementById('rulesList');
+    container.innerHTML = DATA.aturan.map((r, i) => `
+        <div class="rule-card">
+            <span class="rule-num">Aturan ${i + 1}</span>
+            <p><strong>JIKA</strong> ${r.kondisi}</p>
+            <p><strong>MAKA</strong> ${badgeKelas(r.hasil)}</p>
+        </div>
+    `).join('');
+}
+
+// ============================================================
+// BAGIAN C — RENDER KOMPONEN BARU
+// ============================================================
+
+function renderMetrikLengkap(metrik) {
+    const target = document.getElementById('tabelMetrikLengkap');
+    if (!target) return;
+
+    const tbody = target.querySelector('tbody');
+    tbody.innerHTML = metrik.map((m, i) => `
+        <tr>
+            <td>${m.atribut}</td>
+            <td>${m.gain.toFixed(4)}</td>
+            <td>${m.split_info.toFixed(4)}</td>
+            <td><strong>${m.gain_ratio.toFixed(4)}</strong></td>
+            <td>${i === 0
+                ? '<span class="badge badge-red">ROOT</span>'
+                : '<span class="badge badge-blue">-</span>'}</td>
+        </tr>
+    `).join('');
+}
+
+function renderEvaluasi(ev) {
+    const cm = ev.confusion_matrix;
+    const labels = ev.labels;
+
+    const mTarget = document.getElementById('metrikEvaluasi');
+    if (mTarget) {
+        mTarget.innerHTML = `
+            <div class="stat-card blue">
+                <h3>${(ev.akurasi * 100).toFixed(1)}%</h3>
+                <p>Akurasi</p>
+            </div>
+            <div class="stat-card green">
+                <h3>${(ev.cross_val_mean * 100).toFixed(1)}%</h3>
+                <p>Cross-Validation (5-fold)</p>
+            </div>
+        `;
+    }
+
+    const cmTarget = document.getElementById('confusionMatrix');
+    if (cmTarget) {
+        let html = '<table><thead><tr><th>Aktual \\ Prediksi</th>' +
+            labels.map(l => `<th>${l}</th>`).join('') + '</tr></thead><tbody>';
+
+        cm.forEach((row, i) => {
+            html += `<tr><th>${labels[i]}</th>`;
+            row.forEach((v, j) => {
+                const cls = (i === j) ? 'diagonal' : 'salah';
+                html += `<td class="${cls}">${v}</td>`;
+            });
+            html += '</tr>';
+        });
+        html += '</tbody></table>';
+        cmTarget.innerHTML = html;
+    }
+
+    const chartTarget = document.getElementById('chartEvaluasi');
+    if (chartTarget && typeof Chart !== 'undefined') {
+        new Chart(chartTarget, {
+            type: 'bar',
+            data: {
+                labels: ev.labels,
+                datasets: [
+                    { label: 'Precision', data: ev.labels.map(l => ev.precision[l] || 0), backgroundColor: '#3498db' },
+                    { label: 'Recall',    data: ev.labels.map(l => ev.recall[l] || 0),    backgroundColor: '#27ae60' },
+                    { label: 'F1-Score',  data: ev.labels.map(l => ev.f1_score[l] || 0),  backgroundColor: '#f39c12' }
+                ]
+            },
+            options: {
+                responsive: true,
+                scales: { y: { beginAtZero: true, max: 1 } },
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+    }
+}
+
+function renderKartuWilayah(wilayah) {
+    const target = document.getElementById('wilayahGrid');
+    if (!target) return;
+
+    target.innerHTML = wilayah.map(w => {
+        let kelasPrioritas = 'prioritas-rendah';
+        if (w.Prioritas.includes('C1')) kelasPrioritas = 'prioritas-tinggi';
+        else if (w.Prioritas.includes('C2')) kelasPrioritas = 'prioritas-sedang';
+
+        return `
+            <div class="wilayah-card ${kelasPrioritas}">
+                <h4>📍 ${w.Kecamatan}</h4>
+                <div class="koordinat">
+                    ${w.Latitude.toFixed(4)}, ${w.Longitude.toFixed(4)}
+                </div>
+                <div>
+                    <span class="prioritas-badge">${w.Prioritas}</span>
+                </div>
+                <p style="margin-top:8px; font-size:12px; color:#666;">
+                    Layak: <b>${w.Layak}</b> |
+                    Cukup: <b>${w.Cukup_Layak}</b> |
+                    Tidak: <b>${w.Tidak_Layak}</b>
+                </p>
+            </div>
+        `;
+    }).join('');
+}
+
+// ============================================================
+// BAGIAN D — FORM INPUT MANUAL & PREDIKSI C4.5
+// ============================================================
+
+let riwayatPrediksi = [];
+
+function prediksiKelasC45(data) {
+    function traverse(node) {
+        if (node.leaf) return node.leaf;
+        const attr = node.attribute;
+        const nilaiUser = data[attr];
+        const child = node.children[nilaiUser];
+        if (!child) return 'Tidak Diketahui';
+        return traverse(child);
+    }
+    return traverse(DATA.pohon);
+}
+
+/**
+ * ✨ FITUR BARU: Lacak jalur pohon C4.5 langkah demi langkah
+ * Return: { hasil: string, langkah: array }
+ */
+function lacakJalurPohon(data) {
+    const langkah = [];
+
+    function traverse(node) {
+        if (node.leaf) return node.leaf;
+
+        const attr = node.attribute;
+        const nilaiUser = data[attr];
+        const child = node.children[nilaiUser];
+
+        langkah.push({
+            atribut: attr,
+            nilai: nilaiUser
+        });
+
+        if (!child) return 'Tidak Diketahui';
+        return traverse(child);
+    }
+
+    const hasil = traverse(DATA.pohon);
+    return { hasil, langkah };
+}
+
+/**
+ * ✨ FITUR BARU: Buat penjelasan bahasa awam dari jejak pohon
+ */
+function buatPenjelasan(data, hasil, langkah) {
+    const labelAtribut = {
+        'Ekonomi': 'Kondisi Ekonomi',
+        'Penghasilan': 'Penghasilan Orang Tua',
+        'Tanggungan': 'Jumlah Tanggungan Keluarga',
+        'Bansos': 'Penerima Bantuan Sosial',
+        'Data': 'Kelengkapan Data',
+        'Akademik': 'Nilai Akademik',
+        'Rekomendasi': 'Rekomendasi Kampus'
+    };
+
+    const nilaiUraian = {
+        'Rendah': 'tergolong rendah',
+        'Sedang': 'tergolong sedang',
+        'Tinggi': 'tergolong tinggi',
+        'Banyak': 'banyak (≥ 4 orang)',
+        'Sedikit': 'sedikit (≤ 2 orang)',
+        'Ya': 'ya, menerima bansos',
+        'Tidak': 'tidak menerima bansos',
+        'Lengkap': 'lengkap',
+        'Cukup': 'cukup lengkap',
+        'Baik': 'baik'
+    };
+
+    const alasanList = langkah.map((l) => {
+        const labelAttr = labelAtribut[l.atribut] || l.atribut;
+        const uraian = nilaiUraian[l.nilai] || l.nilai;
+        return `<li><b>${labelAttr}</b> ${uraian}</li>`;
+    }).join('');
+
+    let narasiUtama = '';
+    let saran = '';
+
+    if (hasil === 'Layak') {
+        narasiUtama = `
+            ✅ <b>Sangat Layak</b> menerima KIP Kuliah karena kondisi ekonomi
+            mahasiswa ini termasuk kelompok yang paling membutuhkan bantuan
+            biaya pendidikan.
+        `;
+        saran = 'Mahasiswa ini diprioritaskan untuk menerima KIP Kuliah.';
+    } else if (hasil === 'Cukup Layak') {
+        narasiUtama = `
+            ⚠️ <b>Cukup Layak</b> menerima KIP Kuliah. Kondisi mahasiswa ini
+            masih masuk kategori membutuhkan, tapi tidak seprioritas kelompok
+            ekonomi rendah. Tetap bisa dipertimbangkan apabila kuota masih ada.
+        `;
+        saran = 'Mahasiswa ini masuk daftar cadangan penerima KIP Kuliah.';
+    } else if (hasil === 'Tidak Layak') {
+        narasiUtama = `
+            ❌ <b>Tidak Layak</b> menerima KIP Kuliah. Berdasarkan penilaian,
+            kondisi mahasiswa ini sudah tergolong mampu sehingga anggaran KIP
+            lebih tepat dialokasikan kepada yang lebih membutuhkan.
+        `;
+        saran = 'Mahasiswa disarankan mencari beasiswa prestasi atau bantuan lain.';
+    } else {
+        narasiUtama = '❓ Kombinasi data tidak dikenali oleh pohon keputusan.';
+        saran = 'Periksa kembali data yang diinput.';
+    }
+
+    return `
+        <div class="alasan-box">
+            <h5>🧠 Mengapa hasilnya demikian?</h5>
+            <p>${narasiUtama}</p>
+
+            <div class="alasan-detail">
+                <p><b>Penilaian berdasarkan urutan pohon C4.5:</b></p>
+                <ol class="alasan-list">${alasanList}</ol>
+            </div>
+
+            <div class="alasan-kesimpulan">
+                <b>📌 Rekomendasi:</b> ${saran}
+            </div>
+        </div>
+    `;
+}
+
+function handleFormSubmit(e) {
+    e.preventDefault();
+
+    const inputData = {
+        Nama:          document.getElementById('in-nama').value.trim(),
+        NIM:           document.getElementById('in-nim').value.trim(),
+        Ekonomi:       document.getElementById('in-ekonomi').value,
+        Penghasilan:   document.getElementById('in-penghasilan').value,
+        Tanggungan:    document.getElementById('in-tanggungan').value,
+        Bansos:        document.getElementById('in-bansos').value,
+        Data:          document.getElementById('in-data').value,
+        Akademik:      document.getElementById('in-akademik').value,
+        Wilayah:       document.getElementById('in-wilayah').value,
+        Rekomendasi:   document.getElementById('in-rekomendasi').value
+    };
+
+    if (!inputData.Nama || !inputData.NIM || !inputData.Wilayah) {
+        alert('⚠️ Nama, NIM, dan Wilayah wajib diisi!');
+        return;
+    }
+
+    // ✨ Lacak jalur + prediksi + penjelasan
+    const { hasil, langkah } = lacakJalurPohon(inputData);
+    const penjelasanHTML = buatPenjelasan(inputData, hasil, langkah);
+
+    let warnaClass, icon;
+    if (hasil === 'Layak') {
+        warnaClass = 'result-green'; icon = '✅';
+    } else if (hasil === 'Cukup Layak') {
+        warnaClass = 'result-orange'; icon = '⚠️';
+    } else if (hasil === 'Tidak Layak') {
+        warnaClass = 'result-red'; icon = '❌';
+    } else {
+        warnaClass = 'result-gray'; icon = '❓';
+    }
+
+    const hasilDiv = document.getElementById('hasilPrediksi');
+    hasilDiv.innerHTML = `
+        <div class="result-box ${warnaClass}">
+            <h4>${icon} Hasil Prediksi Kelayakan</h4>
+            <p><strong>Nama:</strong> ${inputData.Nama}</p>
+            <p><strong>NIM:</strong> ${inputData.NIM}</p>
+            <p><strong>Wilayah:</strong> ${inputData.Wilayah}</p>
+            <div class="result-kelas">
+                <span class="result-label">Kelas Prediksi:</span>
+                <span class="result-value">${hasil}</span>
+            </div>
+
+            <!-- ✨ PENJELASAN ALASAN KELAYAKAN -->
+            ${penjelasanHTML}
+
+            <div class="result-actions">
+                <button onclick="simpanKeRiwayat()" class="btn-primary">💾 Simpan ke Riwayat</button>
+                <button onclick="resetForm()" class="btn-secondary">🔄 Input Lagi</button>
+            </div>
+        </div>
+    `;
+
+    window._lastPrediksi = { ...inputData, Kelas: hasil };
+
+    hasilDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function simpanKeRiwayat() {
+    if (!window._lastPrediksi) return;
+
+    riwayatPrediksi.push(window._lastPrediksi);
+    renderRiwayat();
+
+    // Update data spasial berdasarkan wilayah & kelas
+    updateSpasialDariInput(window._lastPrediksi);
+
+    resetForm();
+
+    document.getElementById('riwayatPrediksiWrapper')
+        .scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderRiwayat() {
+    const wrapper = document.getElementById('riwayatPrediksiWrapper');
+    const tbody = document.querySelector('#tabelRiwayat tbody');
+
+    if (riwayatPrediksi.length === 0) {
+        wrapper.style.display = 'none';
+        return;
+    }
+
+    wrapper.style.display = 'block';
+    tbody.innerHTML = riwayatPrediksi.map((r, i) => `
+        <tr>
+            <td>${i + 1}</td>
+            <td><strong>${r.Nama}</strong></td>
+            <td><code>${r.NIM}</code></td>
+            <td>${r.Ekonomi}</td>
+            <td>${r.Penghasilan}</td>
+            <td>${r.Tanggungan}</td>
+            <td>${r.Bansos}</td>
+            <td>${r.Data}</td>
+            <td>${r.Akademik}</td>
+            <td>${r.Wilayah}</td>
+            <td>${r.Rekomendasi}</td>
+            <td>${badgeKelas(r.Kelas)}</td>
+        </tr>
+    `).join('');
+}
+
+function resetForm() {
+    document.getElementById('formInput').reset();
+    document.getElementById('hasilPrediksi').innerHTML = '';
+    window._lastPrediksi = null;
+}
+
+// ============================================================
+// BAGIAN E — UPDATE DATA SPASIAL DARI INPUT MANUAL
+// ============================================================
+
+function updateSpasialDariInput(data) {
+    if (!DATA || !DATA.wilayah) return;
+
+    const wilayah = DATA.wilayah.find(w => w.Kecamatan === data.Wilayah);
+    if (!wilayah) {
+        console.warn('⚠️ Kecamatan tidak ditemukan:', data.Wilayah);
+        return;
+    }
+
+    // [1] Increment counter ekonomi
+    const keyEkonomi = 'Ekonomi_' + data.Ekonomi;
+    if (wilayah[keyEkonomi] !== undefined) {
+        wilayah[keyEkonomi] += 1;
+    }
+
+    // [2] Increment counter kelas
+    const keyKelas = data.Kelas.replace(' ', '_');
+    if (wilayah[keyKelas] !== undefined) {
+        wilayah[keyKelas] += 1;
+    }
+
+    // [3] Update total mahasiswa (dashboard)
+    if (DATA.ringkasan) {
+        DATA.ringkasan.total_mahasiswa += 1;
+        if (data.Kelas === 'Layak')            DATA.ringkasan.layak += 1;
+        else if (data.Kelas === 'Cukup Layak') DATA.ringkasan.cukup_layak += 1;
+        else if (data.Kelas === 'Tidak Layak') DATA.ringkasan.tidak_layak += 1;
+
+        document.getElementById('s-total').textContent = DATA.ringkasan.total_mahasiswa;
+        document.getElementById('s-layak').textContent = DATA.ringkasan.layak;
+        document.getElementById('s-cukup').textContent = DATA.ringkasan.cukup_layak;
+        document.getElementById('s-tidak').textContent = DATA.ringkasan.tidak_layak;
+    }
+
+    // [4] Re-render tabel clustering
+    renderClustering();
+
+    // [5] Re-render kartu wilayah
+    renderKartuWilayah(DATA.wilayah);
+
+    // [6] Kirim data terbaru ke iframe peta.html
+    kirimUpdateKePeta();
+
+    console.log('✅ Data spasial di-update:', {
+        kecamatan: data.Wilayah,
+        ekonomi: data.Ekonomi,
+        kelas: data.Kelas
+    });
+}
+
+function kirimUpdateKePeta() {
+    const iframe = document.querySelector('#spasial iframe');
+    if (!iframe || !iframe.contentWindow) return;
+
+    try {
+        iframe.contentWindow.postMessage({
+            type: 'updateWilayah',
+            wilayah: DATA.wilayah
+        }, '*');
+    } catch (e) {
+        console.warn('Tidak bisa kirim ke peta:', e);
+    }
+}
+
+// Pasang event listener form saat DOM siap
+document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('formInput');
+    if (form) form.addEventListener('submit', handleFormSubmit);
+});
+
+// ============================================================
+// JALANKAN SAAT HALAMAN SELESAI DIMUAT
+// ============================================================
+document.addEventListener('DOMContentLoaded', loadData);
+    </script>
+
+    <!-- ============================================ -->
+    <!-- SCRIPT KECIL: Isi iframe dari template         -->
+    <!-- ============================================ -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const tpl = document.getElementById('petaTemplate');
+            const iframe = document.getElementById('petaIframe');
+            if (tpl && iframe) {
+                iframe.srcdoc = tpl.innerHTML;
+            }
+        });
+    </script>
+</body>
+</html>

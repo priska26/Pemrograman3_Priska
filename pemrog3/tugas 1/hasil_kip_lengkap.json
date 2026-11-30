@@ -1,0 +1,703 @@
+{
+  "ringkasan": {
+    "total_mahasiswa": 30,
+    "layak": 11,
+    "cukup_layak": 11,
+    "tidak_layak": 8,
+    "entropy_total": 1.57,
+    "root_atribut": "Ekonomi",
+    "root_gain": 1.404,
+    "root_gain_ratio": 0.906
+  },
+  "dataset": [
+    {
+      "No": 1,
+      "Nama": "Ahmad Fauzi",
+      "NIM": "2024001",
+      "Ekonomi": "Rendah",
+      "Penghasilan": "Rendah",
+      "Tanggungan": "Banyak",
+      "Bansos": "Ya",
+      "Data": "Lengkap",
+      "Akademik": "Baik",
+      "Rekomendasi": "Ya",
+      "Kelas": "Layak"
+    },
+    {
+      "No": 2,
+      "Nama": "Siti Nurhaliza",
+      "NIM": "2024002",
+      "Ekonomi": "Rendah",
+      "Penghasilan": "Rendah",
+      "Tanggungan": "Banyak",
+      "Bansos": "Ya",
+      "Data": "Lengkap",
+      "Akademik": "Baik",
+      "Rekomendasi": "Ya",
+      "Kelas": "Layak"
+    },
+    {
+      "No": 3,
+      "Nama": "Budi Santoso",
+      "NIM": "2024003",
+      "Ekonomi": "Rendah",
+      "Penghasilan": "Sedang",
+      "Tanggungan": "Banyak",
+      "Bansos": "Ya",
+      "Data": "Lengkap",
+      "Akademik": "Baik",
+      "Rekomendasi": "Ya",
+      "Kelas": "Layak"
+    },
+    {
+      "No": 4,
+      "Nama": "Dewi Lestari",
+      "NIM": "2024004",
+      "Ekonomi": "Rendah",
+      "Penghasilan": "Rendah",
+      "Tanggungan": "Sedang",
+      "Bansos": "Ya",
+      "Data": "Lengkap",
+      "Akademik": "Baik",
+      "Rekomendasi": "Ya",
+      "Kelas": "Layak"
+    },
+    {
+      "No": 5,
+      "Nama": "Eko Prasetyo",
+      "NIM": "2024005",
+      "Ekonomi": "Rendah",
+      "Penghasilan": "Sedang",
+      "Tanggungan": "Banyak",
+      "Bansos": "Ya",
+      "Data": "Lengkap",
+      "Akademik": "Cukup",
+      "Rekomendasi": "Ya",
+      "Kelas": "Layak"
+    },
+    {
+      "No": 6,
+      "Nama": "Fitri Handayani",
+      "NIM": "2024006",
+      "Ekonomi": "Rendah",
+      "Penghasilan": "Rendah",
+      "Tanggungan": "Banyak",
+      "Bansos": "Tidak",
+      "Data": "Lengkap",
+      "Akademik": "Baik",
+      "Rekomendasi": "Ya",
+      "Kelas": "Layak"
+    },
+    {
+      "No": 7,
+      "Nama": "Gilang Ramadhan",
+      "NIM": "2024007",
+      "Ekonomi": "Rendah",
+      "Penghasilan": "Sedang",
+      "Tanggungan": "Sedang",
+      "Bansos": "Ya",
+      "Data": "Lengkap",
+      "Akademik": "Cukup",
+      "Rekomendasi": "Ya",
+      "Kelas": "Layak"
+    },
+    {
+      "No": 8,
+      "Nama": "Hesti Purnama",
+      "NIM": "2024008",
+      "Ekonomi": "Sedang",
+      "Penghasilan": "Sedang",
+      "Tanggungan": "Sedang",
+      "Bansos": "Ya",
+      "Data": "Lengkap",
+      "Akademik": "Baik",
+      "Rekomendasi": "Ya",
+      "Kelas": "Cukup Layak"
+    },
+    {
+      "No": 9,
+      "Nama": "Irfan Maulana",
+      "NIM": "2024009",
+      "Ekonomi": "Sedang",
+      "Penghasilan": "Sedang",
+      "Tanggungan": "Sedang",
+      "Bansos": "Tidak",
+      "Data": "Lengkap",
+      "Akademik": "Cukup",
+      "Rekomendasi": "Ya",
+      "Kelas": "Cukup Layak"
+    },
+    {
+      "No": 10,
+      "Nama": "Jihan Amelia",
+      "NIM": "2024010",
+      "Ekonomi": "Sedang",
+      "Penghasilan": "Rendah",
+      "Tanggungan": "Sedang",
+      "Bansos": "Ya",
+      "Data": "Cukup",
+      "Akademik": "Cukup",
+      "Rekomendasi": "Ya",
+      "Kelas": "Cukup Layak"
+    },
+    {
+      "No": 11,
+      "Nama": "Kevin Wijaya",
+      "NIM": "2024011",
+      "Ekonomi": "Sedang",
+      "Penghasilan": "Sedang",
+      "Tanggungan": "Banyak",
+      "Bansos": "Ya",
+      "Data": "Cukup",
+      "Akademik": "Baik",
+      "Rekomendasi": "Ya",
+      "Kelas": "Cukup Layak"
+    },
+    {
+      "No": 12,
+      "Nama": "Linda Marlina",
+      "NIM": "2024012",
+      "Ekonomi": "Sedang",
+      "Penghasilan": "Sedang",
+      "Tanggungan": "Sedikit",
+      "Bansos": "Tidak",
+      "Data": "Lengkap",
+      "Akademik": "Baik",
+      "Rekomendasi": "Ya",
+      "Kelas": "Cukup Layak"
+    },
+    {
+      "No": 13,
+      "Nama": "Muhamad Rizki",
+      "NIM": "2024013",
+      "Ekonomi": "Sedang",
+      "Penghasilan": "Tinggi",
+      "Tanggungan": "Banyak",
+      "Bansos": "Tidak",
+      "Data": "Lengkap",
+      "Akademik": "Baik",
+      "Rekomendasi": "Tidak",
+      "Kelas": "Cukup Layak"
+    },
+    {
+      "No": 14,
+      "Nama": "Nadia Safira",
+      "NIM": "2024014",
+      "Ekonomi": "Sedang",
+      "Penghasilan": "Sedang",
+      "Tanggungan": "Sedang",
+      "Bansos": "Tidak",
+      "Data": "Cukup",
+      "Akademik": "Cukup",
+      "Rekomendasi": "Ya",
+      "Kelas": "Cukup Layak"
+    },
+    {
+      "No": 15,
+      "Nama": "Oki Setiawan",
+      "NIM": "2024015",
+      "Ekonomi": "Sedang",
+      "Penghasilan": "Tinggi",
+      "Tanggungan": "Sedikit",
+      "Bansos": "Tidak",
+      "Data": "Lengkap",
+      "Akademik": "Baik",
+      "Rekomendasi": "Tidak",
+      "Kelas": "Tidak Layak"
+    },
+    {
+      "No": 16,
+      "Nama": "Putri Anggraini",
+      "NIM": "2024016",
+      "Ekonomi": "Tinggi",
+      "Penghasilan": "Tinggi",
+      "Tanggungan": "Sedikit",
+      "Bansos": "Tidak",
+      "Data": "Lengkap",
+      "Akademik": "Baik",
+      "Rekomendasi": "Tidak",
+      "Kelas": "Tidak Layak"
+    },
+    {
+      "No": 17,
+      "Nama": "Qori Amelia",
+      "NIM": "2024017",
+      "Ekonomi": "Tinggi",
+      "Penghasilan": "Tinggi",
+      "Tanggungan": "Sedikit",
+      "Bansos": "Tidak",
+      "Data": "Lengkap",
+      "Akademik": "Baik",
+      "Rekomendasi": "Tidak",
+      "Kelas": "Tidak Layak"
+    },
+    {
+      "No": 18,
+      "Nama": "Rendra Pratama",
+      "NIM": "2024018",
+      "Ekonomi": "Tinggi",
+      "Penghasilan": "Tinggi",
+      "Tanggungan": "Sedang",
+      "Bansos": "Tidak",
+      "Data": "Lengkap",
+      "Akademik": "Baik",
+      "Rekomendasi": "Tidak",
+      "Kelas": "Tidak Layak"
+    },
+    {
+      "No": 19,
+      "Nama": "Sari Wulandari",
+      "NIM": "2024019",
+      "Ekonomi": "Tinggi",
+      "Penghasilan": "Sedang",
+      "Tanggungan": "Sedikit",
+      "Bansos": "Tidak",
+      "Data": "Lengkap",
+      "Akademik": "Cukup",
+      "Rekomendasi": "Tidak",
+      "Kelas": "Tidak Layak"
+    },
+    {
+      "No": 20,
+      "Nama": "Taufik Hidayat",
+      "NIM": "2024020",
+      "Ekonomi": "Tinggi",
+      "Penghasilan": "Tinggi",
+      "Tanggungan": "Sedikit",
+      "Bansos": "Tidak",
+      "Data": "Lengkap",
+      "Akademik": "Cukup",
+      "Rekomendasi": "Tidak",
+      "Kelas": "Tidak Layak"
+    },
+    {
+      "No": 21,
+      "Nama": "Umi Kalsum",
+      "NIM": "2024021",
+      "Ekonomi": "Rendah",
+      "Penghasilan": "Rendah",
+      "Tanggungan": "Banyak",
+      "Bansos": "Ya",
+      "Data": "Lengkap",
+      "Akademik": "Cukup",
+      "Rekomendasi": "Ya",
+      "Kelas": "Layak"
+    },
+    {
+      "No": 22,
+      "Nama": "Vina Marlina",
+      "NIM": "2024022",
+      "Ekonomi": "Rendah",
+      "Penghasilan": "Sedang",
+      "Tanggungan": "Banyak",
+      "Bansos": "Ya",
+      "Data": "Lengkap",
+      "Akademik": "Baik",
+      "Rekomendasi": "Ya",
+      "Kelas": "Layak"
+    },
+    {
+      "No": 23,
+      "Nama": "Wahyu Saputra",
+      "NIM": "2024023",
+      "Ekonomi": "Sedang",
+      "Penghasilan": "Sedang",
+      "Tanggungan": "Banyak",
+      "Bansos": "Ya",
+      "Data": "Lengkap",
+      "Akademik": "Cukup",
+      "Rekomendasi": "Ya",
+      "Kelas": "Cukup Layak"
+    },
+    {
+      "No": 24,
+      "Nama": "Xena Adelia",
+      "NIM": "2024024",
+      "Ekonomi": "Sedang",
+      "Penghasilan": "Sedang",
+      "Tanggungan": "Sedang",
+      "Bansos": "Tidak",
+      "Data": "Lengkap",
+      "Akademik": "Baik",
+      "Rekomendasi": "Ya",
+      "Kelas": "Cukup Layak"
+    },
+    {
+      "No": 25,
+      "Nama": "Yoga Pratama",
+      "NIM": "2024025",
+      "Ekonomi": "Tinggi",
+      "Penghasilan": "Tinggi",
+      "Tanggungan": "Sedikit",
+      "Bansos": "Tidak",
+      "Data": "Lengkap",
+      "Akademik": "Baik",
+      "Rekomendasi": "Tidak",
+      "Kelas": "Tidak Layak"
+    },
+    {
+      "No": 26,
+      "Nama": "Zahra Aulia",
+      "NIM": "2024026",
+      "Ekonomi": "Rendah",
+      "Penghasilan": "Rendah",
+      "Tanggungan": "Sedang",
+      "Bansos": "Ya",
+      "Data": "Lengkap",
+      "Akademik": "Baik",
+      "Rekomendasi": "Ya",
+      "Kelas": "Layak"
+    },
+    {
+      "No": 27,
+      "Nama": "Andi Firmansyah",
+      "NIM": "2024027",
+      "Ekonomi": "Sedang",
+      "Penghasilan": "Rendah",
+      "Tanggungan": "Sedang",
+      "Bansos": "Tidak",
+      "Data": "Cukup",
+      "Akademik": "Cukup",
+      "Rekomendasi": "Ya",
+      "Kelas": "Cukup Layak"
+    },
+    {
+      "No": 28,
+      "Nama": "Bella Safitri",
+      "NIM": "2024028",
+      "Ekonomi": "Tinggi",
+      "Penghasilan": "Sedang",
+      "Tanggungan": "Sedikit",
+      "Bansos": "Tidak",
+      "Data": "Lengkap",
+      "Akademik": "Baik",
+      "Rekomendasi": "Tidak",
+      "Kelas": "Tidak Layak"
+    },
+    {
+      "No": 29,
+      "Nama": "Candra Kusuma",
+      "NIM": "2024029",
+      "Ekonomi": "Rendah",
+      "Penghasilan": "Sedang",
+      "Tanggungan": "Banyak",
+      "Bansos": "Ya",
+      "Data": "Lengkap",
+      "Akademik": "Cukup",
+      "Rekomendasi": "Ya",
+      "Kelas": "Layak"
+    },
+    {
+      "No": 30,
+      "Nama": "Dian Puspita",
+      "NIM": "2024030",
+      "Ekonomi": "Sedang",
+      "Penghasilan": "Tinggi",
+      "Tanggungan": "Sedang",
+      "Bansos": "Tidak",
+      "Data": "Lengkap",
+      "Akademik": "Cukup",
+      "Rekomendasi": "Tidak",
+      "Kelas": "Cukup Layak"
+    }
+  ],
+  "metrik_c45": [
+    {
+      "atribut": "Ekonomi",
+      "gain": 1.4044,
+      "split_info": 1.5494,
+      "gain_ratio": 0.9064
+    },
+    {
+      "atribut": "Rekomendasi",
+      "gain": 0.6675,
+      "split_info": 0.9183,
+      "gain_ratio": 0.7269
+    },
+    {
+      "atribut": "Bansos",
+      "gain": 0.4889,
+      "split_info": 0.9968,
+      "gain_ratio": 0.4905
+    },
+    {
+      "atribut": "Tanggungan",
+      "gain": 0.6601,
+      "split_info": 1.57,
+      "gain_ratio": 0.4205
+    },
+    {
+      "atribut": "Data",
+      "gain": 0.2198,
+      "split_info": 0.5665,
+      "gain_ratio": 0.3879
+    },
+    {
+      "atribut": "Penghasilan",
+      "gain": 0.4692,
+      "split_info": 1.5301,
+      "gain_ratio": 0.3067
+    },
+    {
+      "atribut": "Akademik",
+      "gain": 0.0434,
+      "split_info": 0.971,
+      "gain_ratio": 0.0447
+    }
+  ],
+  "pohon": {
+    "attribute": "Ekonomi",
+    "children": {
+      "Rendah": {
+        "leaf": "Layak"
+      },
+      "Sedang": {
+        "attribute": "Rekomendasi",
+        "children": {
+          "Tidak": {
+            "attribute": "Tanggungan",
+            "children": {
+              "Banyak": {
+                "leaf": "Cukup Layak"
+              },
+              "Sedang": {
+                "leaf": "Cukup Layak"
+              },
+              "Sedikit": {
+                "leaf": "Tidak Layak"
+              }
+            }
+          },
+          "Ya": {
+            "leaf": "Cukup Layak"
+          }
+        }
+      },
+      "Tinggi": {
+        "leaf": "Tidak Layak"
+      }
+    }
+  },
+  "aturan": [
+    {
+      "kondisi": "Ekonomi = Rendah",
+      "hasil": "Layak"
+    },
+    {
+      "kondisi": "Ekonomi = Sedang DAN Rekomendasi = Tidak DAN Tanggungan = Banyak",
+      "hasil": "Cukup Layak"
+    },
+    {
+      "kondisi": "Ekonomi = Sedang DAN Rekomendasi = Tidak DAN Tanggungan = Sedang",
+      "hasil": "Cukup Layak"
+    },
+    {
+      "kondisi": "Ekonomi = Sedang DAN Rekomendasi = Tidak DAN Tanggungan = Sedikit",
+      "hasil": "Tidak Layak"
+    },
+    {
+      "kondisi": "Ekonomi = Sedang DAN Rekomendasi = Ya",
+      "hasil": "Cukup Layak"
+    },
+    {
+      "kondisi": "Ekonomi = Tinggi",
+      "hasil": "Tidak Layak"
+    }
+  ],
+  "wilayah": [
+    {
+      "Kecamatan": "Alak",
+      "Latitude": -10.1776,
+      "Longitude": 123.5478,
+      "Ekonomi_Rendah": 4,
+      "Ekonomi_Sedang": 2,
+      "Ekonomi_Tinggi": 0,
+      "Layak": 4,
+      "Cukup_Layak": 2,
+      "Tidak_Layak": 0,
+      "Cluster": 0,
+      "Prioritas": "C1 - Prioritas Tinggi"
+    },
+    {
+      "Kecamatan": "Maulafa",
+      "Latitude": -10.1958,
+      "Longitude": 123.6067,
+      "Ekonomi_Rendah": 3,
+      "Ekonomi_Sedang": 2,
+      "Ekonomi_Tinggi": 1,
+      "Layak": 3,
+      "Cukup_Layak": 2,
+      "Tidak_Layak": 1,
+      "Cluster": 0,
+      "Prioritas": "C1 - Prioritas Tinggi"
+    },
+    {
+      "Kecamatan": "Oebobo",
+      "Latitude": -10.1736,
+      "Longitude": 123.5989,
+      "Ekonomi_Rendah": 1,
+      "Ekonomi_Sedang": 3,
+      "Ekonomi_Tinggi": 1,
+      "Layak": 1,
+      "Cukup_Layak": 3,
+      "Tidak_Layak": 1,
+      "Cluster": 2,
+      "Prioritas": "C3 - Prioritas Rendah"
+    },
+    {
+      "Kecamatan": "Kelapa Lima",
+      "Latitude": -10.1585,
+      "Longitude": 123.6205,
+      "Ekonomi_Rendah": 2,
+      "Ekonomi_Sedang": 2,
+      "Ekonomi_Tinggi": 1,
+      "Layak": 2,
+      "Cukup_Layak": 2,
+      "Tidak_Layak": 1,
+      "Cluster": 1,
+      "Prioritas": "C2 - Prioritas Sedang"
+    },
+    {
+      "Kecamatan": "Kota Raja",
+      "Latitude": -10.1864,
+      "Longitude": 123.5935,
+      "Ekonomi_Rendah": 1,
+      "Ekonomi_Sedang": 2,
+      "Ekonomi_Tinggi": 1,
+      "Layak": 1,
+      "Cukup_Layak": 2,
+      "Tidak_Layak": 1,
+      "Cluster": 1,
+      "Prioritas": "C2 - Prioritas Sedang"
+    },
+    {
+      "Kecamatan": "Kota Lama",
+      "Latitude": -10.1545,
+      "Longitude": 123.6013,
+      "Ekonomi_Rendah": 0,
+      "Ekonomi_Sedang": 2,
+      "Ekonomi_Tinggi": 2,
+      "Layak": 0,
+      "Cukup_Layak": 2,
+      "Tidak_Layak": 2,
+      "Cluster": 1,
+      "Prioritas": "C2 - Prioritas Sedang"
+    }
+  ],
+  "bobot": [
+    {
+      "kriteria": "Kondisi Ekonomi",
+      "bobot": "30%"
+    },
+    {
+      "kriteria": "Penghasilan Ortu",
+      "bobot": "20%"
+    },
+    {
+      "kriteria": "Jumlah Tanggungan",
+      "bobot": "15%"
+    },
+    {
+      "kriteria": "Bantuan Sosial",
+      "bobot": "10%"
+    },
+    {
+      "kriteria": "Kondisi Rumah",
+      "bobot": "10%"
+    },
+    {
+      "kriteria": "Akademik",
+      "bobot": "10%"
+    },
+    {
+      "kriteria": "Prioritas Wilayah",
+      "bobot": "5%"
+    }
+  ],
+  "saw": [
+    {
+      "Ranking": 1,
+      "Nama": "Ahmad Fauzi",
+      "Wilayah": "Alak",
+      "Nilai_SAW": 1.0
+    },
+    {
+      "Ranking": 2,
+      "Nama": "Zahra Aulia",
+      "Wilayah": "Kota Raja",
+      "Nilai_SAW": 0.933
+    },
+    {
+      "Ranking": 3,
+      "Nama": "Hesti Purnama",
+      "Wilayah": "Maulafa",
+      "Nilai_SAW": 0.75
+    },
+    {
+      "Ranking": 4,
+      "Nama": "Muhamad Rizki",
+      "Wilayah": "Oebobo",
+      "Nilai_SAW": 0.667
+    },
+    {
+      "Ranking": 5,
+      "Nama": "Putri Anggraini",
+      "Wilayah": "Kelapa Lima",
+      "Nilai_SAW": 0.433
+    }
+  ],
+  "evaluasi": {
+    "akurasi": 0.7778,
+    "confusion_matrix": [
+      [
+        2,
+        0,
+        1
+      ],
+      [
+        0,
+        3,
+        0
+      ],
+      [
+        1,
+        0,
+        2
+      ]
+    ],
+    "labels": [
+      "Cukup Layak",
+      "Layak",
+      "Tidak Layak"
+    ],
+    "cross_val_mean": 0.8667,
+    "cross_val_scores": [
+      0.8333,
+      0.8333,
+      0.8333,
+      1.0,
+      0.8333
+    ],
+    "precision": {
+      "Cukup Layak": 0.6667,
+      "Layak": 1.0,
+      "Tidak Layak": 0.6667,
+      "macro avg": 0.7778,
+      "weighted avg": 0.7778
+    },
+    "recall": {
+      "Cukup Layak": 0.6667,
+      "Layak": 1.0,
+      "Tidak Layak": 0.6667,
+      "macro avg": 0.7778,
+      "weighted avg": 0.7778
+    },
+    "f1_score": {
+      "Cukup Layak": 0.6667,
+      "Layak": 1.0,
+      "Tidak Layak": 0.6667,
+      "macro avg": 0.7778,
+      "weighted avg": 0.7778
+    }
+  }
+}

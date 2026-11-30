@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Simulasi Pengepul Udang Oebelo</title>
+<style>
+  :root {
+    --primary: #0077B6;
+    --primary-dark: #023E8A;
+    --accent: #2A9D8F;
+    --bg: #F0F4F8;
+    --card: #FFFFFF;
+    --text: #1F2937;
+    --muted: #6B7280;
+    --border: #E5E7EB;
+    --danger: #EF4444;
+    --warn: #F59E0B;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    padding: 20px 16px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+  header h1 { font-size: 1.3rem; margin-bottom: 4px; }
+  header p { font-size: 0.85rem; opacity: 0.9; }
+
+  .container { max-width: 980px; margin: 0 auto; padding: 16px; }
+
+  .card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .card h2 {
+    font-size: 1rem;
+    color: var(--primary);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--border);
+  }
+  .card h3 {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin: 12px 0 6px;
+    font-weight: 600;
+  }
+
+  .grid { display: grid; gap: 10px; }
+  .g2 { grid-template-columns: repeat(2, 1fr); }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 640px) {
+    .g3 { grid-template-columns: repeat(2, 1fr); }
+    .g2 { grid-template-columns: 1fr; }
+  }
+
+  label {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 3px;
+    font-weight: 500;
+  }
+  input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.9rem;
+    transition: border 0.15s;
+    font-family: inherit;
+  }
+  input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(0,119,182,0.1);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.15s;
+    font-family: inherit;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary {
+    background: var(--primary);
+    color: white;
+    width: 100%;
+    box-shadow: 0 2px 6px rgba(0,119,182,0.3);
+  }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-primary:disabled { background: #94A3B8; cursor: not-allowed; }
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    width: 100%;
+    margin-top: 8px;
+  }
+  .btn-ghost:hover { background: var(--bg); }
+
+  .preset-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .preset-btn {
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    background: #EEF6FF;
+    color: var(--primary);
+    border: 1px solid #C7E0F4;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .preset-btn:hover { background: #DBEDFF; }
+
+  /* Results */
+  .recommendation {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+  }
+  .recommendation .badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.25);
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    margin-bottom: 8px;
+  }
+  .recommendation h2 {
+    color: white;
+    font-size: 1.15rem;
+    border-bottom: none;
+    padding: 0;
+    margin-bottom: 12px;
+  }
+  .reco-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 12px;
+  }
+  @media (max-width: 640px) {
+    .reco-grid { grid-template-columns: 1fr; }
+  }
+  .reco-item {
+    background: rgba(255,255,255,0.12);
+    padding: 10px;
+    border-radius: 8px;
+  }
+  .reco-item .lbl { font-size: 0.7rem; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.5px; }
+  .reco-item .val { font-size: 1.15rem; font-weight: bold; margin-top: 2px; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+  th, td {
+    padding: 8px 6px;
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+  th {
+    background: #F1F5F9;
+    font-weight: 600;
+    color: var(--primary-dark);
+  }
+  td:first-child { text-align: left; font-weight: 500; }
+  tr.highlight td { background: #FEF9C3; font-weight: 600; }
+
+  .chart-row {
+    margin-bottom: 14px;
+  }
+  .chart-row .lbl { font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; }
+  .bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 5px;
+    font-size: 0.8rem;
+  }
+  .bar-id {
+    width: 20px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .bar-track {
+    flex: 1;
+    height: 22px;
+    background: #E5E7EB;
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.6s ease;
+    display: flex;
+    align-items: center;
+    padding-left: 8px;
+    color: white;
+    font-size: 0.7rem;
+    font-weight: 600;
+    white-space: nowrap;
+    min-width: fit-content;
+  }
+  .fill-a { background: linear-gradient(90deg, #0077B6, #0096C7); }
+  .fill-b { background: linear-gradient(90deg, #2A9D8F, #44B4A4); }
+  .bar-val {
+    width: 110px;
+    text-align: right;
+    font-weight: 600;
+    color: var(--text);
+    font-size: 0.8rem;
+  }
+
+  .note {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-style: italic;
+    text-align: center;
+    padding: 12px 0;
+  }
+
+  .hidden { display: none; }
+  .spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .stat-chip {
+    display: inline-block;
+    background: #F1F5F9;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-left: 4px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🦐 Simulasi Sistem Persediaan &amp; Kas</h1>
+  <p>Pengepul Udang di Oebelo — Metode Monte Carlo</p>
+</header>
+
+<div class="container">
+
+  <!-- ===================== INPUT ===================== -->
+  <div class="card">
+    <h2>⚙️ Parameter Simulasi</h2>
+
+    <div class="preset-row">
+      <button class="preset-btn" onclick="loadPreset('default')">Default Laporan</button>
+      <button class="preset-btn" onclick="loadPreset('rainy')">Musim Hujan</button>
+    </div>
+
+    <h3>Distribusi Variabel Acak</h3>
+    <div class="grid g3">
+      <div><label>S – Pasokan Nelayan (Triangular)</label><input id="sA" type="number" value="50"></div>
+      <div><label>S – mode</label><input id="sMode" type="number" value="75"></div>
+      <div><label>S – b</label><input id="sB" type="number" value="200"></div>
+    </div>
+    <div class="grid g2" style="margin-top:8px;">
+      <div><label>T – Tambak Pariti (Uniform) a</label><input id="tA" type="number" value="50"></div>
+      <div><label>T – b</label><input id="tB" type="number" value="100"></div>
+    </div>
+    <div class="grid g3" style="margin-top:8px;">
+      <div><label>D – Permintaan (Triangular)</label><input id="dA" type="number" value="100"></div>
+      <div><label>D – mode</label><input id="dMode" type="number" value="150"></div>
+      <div><label>D – b</label><input id="dB" type="number" value="200"></div>
+    </div>
+    <div class="grid g2" style="margin-top:8px;">
+      <div><label>α – Proporsi Udang Kecil (Uniform) a</label><input id="alphaA" type="number" step="0.05" value="0.4"></div>
+      <div><label>α – b</label><input id="alphaB" type="number" step="0.05" value="0.6"></div>
+    </div>
+
+    <h3>Harga (Rp/kg)</h3>
+    <div class="grid g2">
+      <div><label>pbk – Beli Kecil</label><input id="pbk" type="number" value="50000"></div>
+      <div><label>pbb – Beli Besar</label><input id="pbb" type="number" value="115000"></div>
+      <div><label>pjk – Jual Kecil</label><input id="pjk" type="number" value="70000"></div>
+      <div><label>pjb – Jual Besar</label><input id="pjb" type="number" value="130000"></div>
+    </div>
+
+    <h3>Biaya Operasional</h3>
+    <div class="grid g3">
+      <div><label>h – Simpan (Rp/kg/hari)</label><input id="h" type="number" value="500"></div>
+      <div><label>cs – Penalti Stockout (Rp/kg)</label><input id="cs" type="number" value="20000"></div>
+      <div><label>cz – Penalti Safety (Rp/kg)</label><input id="cz" type="number" value="5000"></div>
+    </div>
+
+    <h3>Parameter Operasional</h3>
+    <div class="grid g3">
+      <div><label>C₀ – Kas Awal (Rp)</label><input id="c0" type="number" value="20000000"></div>
+      <div><label>I₀ – Stok Awal (kg)</label><input id="i0" type="number" value="20"></div>
+      <div><label>K – Kapasitas Freezer (kg)</label><input id="k" type="number" value="300"></div>
+    </div>
+
+    <h3>Kebijakan A</h3>
+    <div class="grid g3">
+      <div><label>x – Batas Beli (kg)</label><input id="xA" type="number" value="80"></div>
+      <div><label>R – Kas Minimum (Rp)</label><input id="rA" type="number" value="1000000"></div>
+      <div><label>z – Safety Stock (kg)</label><input id="zA" type="number" value="20"></div>
+    </div>
+
+    <h3>Kebijakan B</h3>
+    <div class="grid g3">
+      <div><label>x – Batas Beli (kg)</label><input id="xB" type="number" value="120"></div>
+      <div><label>R – Kas Minimum (Rp)</label><input id="rB" type="number" value="3000000"></div>
+      <div><label>z – Safety Stock (kg)</label><input id="zB" type="number" value="40"></div>
+    </div>
+
+    <h3>Simulasi</h3>
+    <div class="grid g2">
+      <div><label>Jumlah Replikasi</label><input id="trials" type="number" value="100" min="50" max="10000"></div>
+      <div style="display:flex;align-items:flex-end;">
+        <button class="btn btn-primary" id="runBtn" onclick="runSimulation()">
+          <span id="btnIcon">▶</span> <span id="btnText">Jalankan Simulasi</span>
+        </button>
+      </div>
+    </div>
+    <button class="btn btn-ghost" onclick="loadPreset('default')">↺ Reset ke Default</button>
+  </div>
+
+  <!-- ===================== RESULTS ===================== -->
+  <div id="results" class="hidden">
+
+    <div id="recommendation" class="recommendation"></div>
+
+    <div class="card">
+      <h2>📊 Perbandingan Metrik</h2>
+      <div style="overflow-x:auto;">
+        <table id="compareTable"></table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📈 Visualisasi Perbandingan</h2>
+      <div id="charts"></div>
+    </div>
+
+    <div class="card">
+      <h2>📋 Parameter yang Digunakan</h2>
+      <div id="configSummary" style="font-size:0.85rem;"></div>
+    </div>
+
+    <div class="note">
+      Hasil berbeda setiap kali dijalankan karena sifat acak Monte Carlo.
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* =========================================================
+   MESIN SIMULASI MONTE CARLO
+   ========================================================= */
+function triangular(a, mode, b) {
+  if (b === a) return a;
+  const u = Math.random();
+  const f = (mode - a) / (b - a);
+  return u < f
+    ? a + Math.sqrt(u * (b - a) * (mode - a))
+    : b - Math.sqrt((1 - u) * (b - a) * (b - mode));
+}
+function uniform(a, b) { return a + Math.random() * (b - a); }
+
+function simulateDay(p) {
+  const S = triangular(p.sA, p.sMode, p.sB);
+  const T = uniform(p.tA, p.tB);
+  const D = triangular(p.dA, p.dMode, p.dB);
+  const alpha = uniform(p.alphaA, p.alphaB);
+
+  // Rumus sesuai laporan Bab IV
+  const c = alpha * p.pbk + (1 - alpha) * p.pbb;
+  const qn = Math.min(S, p.x, (p.c0 - p.r) / c);
+  const remainingCash = p.c0 - p.r - c * qn;
+  const qt = remainingCash > 0 ? Math.min(T, remainingCash / c) : 0;
+  const Q = qn + qt;
+
+  const available = p.i0 + Q;
+  const sales = Math.min(D, available);
+  const lost = Math.max(0, D - available);
+  const iEnd = Math.max(0, available - sales);
+
+  const rev = sales * (alpha * p.pjk + (1 - alpha) * p.pjb);
+  const cogs = sales * c;
+  const buyCost = Q * c;
+  const holdCost = p.h * iEnd;
+  const profit = rev - cogs - holdCost - p.cs * lost;
+  const cashEnd = p.c0 + rev - buyCost - holdCost;
+  const service = D > 0 ? sales / D : 1;
+
+  return {
+    S, T, D, alpha, qn, qt, Q, sales, lost, iEnd,
+    rev, cogs, buyCost, holdCost, profit, cashEnd, service,
+    stockout: lost > 0,
+    cashShortage: cashEnd < p.r,
+    belowSafety: iEnd < p.z
+  };
+}
+
+function runPolicy(p) {
+  const days = [];
+  for (let i = 0; i < p.trials; i++) days.push(simulateDay(p));
+
+  const n = days.length;
+  const sum = k => days.reduce((a, d) => a + d[k], 0);
+  const avg = k => sum(k) / n;
+
+  const profits = days.map(d => d.profit);
+  const avgProfit = profits.reduce((a, b) => a + b, 0) / n;
+  const variance = profits.reduce((a, v) => a + (v - avgProfit) ** 2, 0) / n;
+  const stdProfit = Math.sqrt(variance);
+  const minProfit = Math.min(...profits);
+  const maxProfit = Math.max(...profits);
+
+  return {
+    days,
+    avgProfit, stdProfit, minProfit, maxProfit,
+    avgService: avg('service'),
+    stockoutProb: days.filter(d => d.stockout).length / n,
+    avgEndStock: avg('iEnd'),
+    cashShortageProb: days.filter(d => d.cashShortage).length / n,
+    avgSales: avg('sales'),
+    avgLost: avg('lost'),
+    safetyViolationProb: days.filter(d => d.belowSafety).length / n,
+  };
+}
+
+/* =========================================================
+   FORM HELPERS
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const num = id => parseFloat($(id).value) || 0;
+
+function readParams(x, r, z) {
+  return {
+    sA: num('sA'), sMode: num('sMode'), sB: num('sB'),
+    tA: num('tA'), tB: num('tB'),
+    dA: num('dA'), dMode: num('dMode'), dB: num('dB'),
+    alphaA: num('alphaA'), alphaB: num('alphaB'),
+    pbk: num('pbk'), pbb: num('pbb'), pjk: num('pjk'), pjb: num('pjb'),
+    h: num('h'), cs: num('cs'), cz: num('cz'),
+    c0: num('c0'), i0: num('i0'), k: num('k'),
+    x, r, z,
+    trials: Math.max(50, parseInt($('trials').value) || 100)
+  };
+}
+
+/* =========================================================
+   PRESETS
+   ========================================================= */
+function loadPreset(name) {
+  const presets = {
+    default: {
+      sA: 50, sMode: 75, sB: 200,
+      tA: 50, tB: 100,
+      dA: 100, dMode: 150, dB: 200,
+      alphaA: 0.4, alphaB: 0.6,
+      pbk: 50000, pbb: 115000, pjk: 70000, pjb: 130000,
+      h: 500, cs: 20000, cz: 5000,
+      c0: 20000000, i0: 20, k: 300,
+      xA: 80, rA: 1000000, zA: 20,
+      xB: 120, rB: 3000000, zB: 40,
+      trials: 100,
+    },
+    rainy: {
+      sA: 65, sMode: 97, sB: 260,
+      tA: 50, tB: 100,
+      dA: 120, dMode: 180, dB: 240,
+      alphaA: 0.4, alphaB: 0.6,
+      pbk: 50000, pbb: 115000, pjk: 70000, pjb: 130000,
+      h: 500, cs: 20000, cz: 5000,
+      c0: 20000000, i0: 20, k: 300,
+      xA: 80, rA: 1000000, zA: 20,
+      xB: 120, rB: 3000000, zB: 40,
+      trials: 100,
+    }
+  };
+  const p = presets[name] || presets.default;
+  for (const key in p) if ($(key)) $(key).value = p[key];
+  $('results').classList.add('hidden');
+}
+
+/* =========================================================
+   RUN
+   ========================================================= */
+function runSimulation() {
+  const btn = $('runBtn');
+  btn.disabled = true;
+  $('btnIcon').outerHTML = '<span id="btnIcon" class="spinner"></span>';
+  $('btnText').textContent = 'Menjalankan...';
+
+  setTimeout(() => {
+    try {
+      const pA = readParams(num('xA'), num('rA'), num('zA'));
+      const pB = readParams(num('xB'), num('rB'), num('zB'));
+      const resA = runPolicy(pA);
+      const resB = runPolicy(pB);
+      renderResults(resA, resB, pA, pB);
+      $('results').classList.remove('hidden');
+      $('results').scrollIntoView({ behavior: 'smooth' });
+    } catch (err) {
+      alert('Error: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      $('btnIcon').outerHTML = '<span id="btnIcon">▶</span>';
+      $('btnText').textContent = 'Jalankan Simulasi';
+    }
+  }, 50);
+}
+
+/* =========================================================
+   FORMATTERS
+   ========================================================= */
+const rp = v => 'Rp ' + Math.round(v).toLocaleString('id-ID');
+const rpShort = v => {
+  if (Math.abs(v) >= 1e9) return 'Rp ' + (v / 1e9).toFixed(2) + ' M';
+  if (Math.abs(v) >= 1e6) return 'Rp ' + (v / 1e6).toFixed(2) + ' jt';
+  if (Math.abs(v) >= 1e3) return 'Rp ' + (v / 1e3).toFixed(1) + ' rb';
+  return 'Rp ' + Math.round(v);
+};
+const pct = v => (v * 100).toFixed(1) + '%';
+const kg = v => v.toFixed(1) + ' kg';
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+function chooseBest(resA, resB, pA, pB) {
+  const aOk = resA.avgService >= 0.9 && resA.avgEndStock <= pA.k;
+  const bOk = resB.avgService >= 0.9 && resB.avgEndStock <= pB.k;
+  if (aOk && bOk) return resA.avgProfit >= resB.avgProfit ? 'A' : 'B';
+  if (aOk) return 'A';
+  if (bOk) return 'B';
+  return resA.avgProfit >= resB.avgProfit ? 'A' : 'B';
+}
+
+function renderResults(resA, resB, pA, pB) {
+  const best = chooseBest(resA, resB, pA, pB);
+  const bestP = best === 'A' ? pA : pB;
+  const bestRes = best === 'A' ? resA : resB;
+
+  // Recommendation
+  $('recommendation').innerHTML = `
+    <span class="badge">✓ REKOMENDASI</span>
+    <h2>Kebijakan ${best} Dipilih</h2>
+    <div style="font-size:0.85rem;opacity:0.9;">
+      Berdasarkan laba tertinggi, service level ≥ 90%, dan stok akhir ≤ kapasitas freezer (${bestP.k} kg).
+    </div>
+    <div class="reco-grid">
+      <div class="reco-item">
+        <div class="lbl">Batas Pembelian Nelayan</div>
+        <div class="val">${bestP.x} kg/hari</div>
+      </div>
+      <div class="reco-item">
+        <div class="lbl">Kas Minimum Disisihkan</div>
+        <div class="val">${rp(bestP.r)}</div>
+      </div>
+      <div class="reco-item">
+        <div class="lbl">Safety Stock</div>
+        <div class="val">${bestP.z} kg</div>
+      </div>
+    </div>
+    <div style="margin-top:14px;font-size:0.85rem;opacity:0.85;">
+      Rata-rata laba harian: <b>${rp(bestRes.avgProfit)}</b> ·
+      Service Level: <b>${pct(bestRes.avgService)}</b> ·
+      Prob. Stockout: <b>${pct(bestRes.stockoutProb)}</b>
+    </div>
+  `;
+
+  // Comparison table
+  const rows = [
+    ['Rata-rata Laba', rp(resA.avgProfit), rp(resB.avgProfit), true],
+    ['Std Dev Laba', rp(resA.stdProfit), rp(resB.stdProfit), false],
+    ['Laba Minimum', rp(resA.minProfit), rp(resB.minProfit), false],
+    ['Laba Maksimum', rp(resA.maxProfit), rp(resB.maxProfit), false],
+    ['Service Level', pct(resA.avgService), pct(resB.avgService), true],
+    ['Prob. Stockout', pct(resA.stockoutProb), pct(resB.stockoutProb), false],
+    ['Prob. Kekurangan Kas', pct(resA.cashShortageProb), pct(resB.cashShortageProb), false],
+    ['Rata-rata Stok Akhir', kg(resA.avgEndStock), kg(resB.avgEndStock), true],
+    ['Rata-rata Penjualan', kg(resA.avgSales), kg(resB.avgSales), false],
+    ['Rata-rata Lost Sales', kg(resA.avgLost), kg(resB.avgLost), false],
+    ['Prob. Stok < Safety', pct(resA.safetyViolationProb), pct(resB.safetyViolationProb), false],
+  ];
+
+  let html = '<thead><tr><th>Metrik</th><th>Kebijakan A</th><th>Kebijakan B</th></tr></thead><tbody>';
+  rows.forEach(([lbl, a, b, hl]) => {
+    html += `<tr class="${hl ? 'highlight' : ''}"><td>${lbl}</td><td>${a}</td><td>${b}</td></tr>`;
+  });
+  html += '</tbody>';
+  $('compareTable').innerHTML = html;
+
+  // Charts
+  const charts = [
+    { title: 'Rata-rata Laba Harian', a: resA.avgProfit, b: resB.avgProfit, fmt: rpShort },
+    { title: 'Service Level', a: resA.avgService * 100, b: resB.avgService * 100, fmt: v => v.toFixed(1) + '%' },
+    { title: 'Prob. Stockout', a: resA.stockoutProb * 100, b: resB.stockoutProb * 100, fmt: v => v.toFixed(1) + '%' },
+    { title: 'Prob. Kekurangan Kas', a: resA.cashShortageProb * 100, b: resB.cashShortageProb * 100, fmt: v => v.toFixed(1) + '%' },
+    { title: 'Rata-rata Stok Akhir', a: resA.avgEndStock, b: resB.avgEndStock, fmt: v => v.toFixed(1) + ' kg' },
+    { title: 'Std Dev Laba (risiko)', a: resA.stdProfit, b: resB.stdProfit, fmt: rpShort },
+  ];
+
+  $('charts').innerHTML = charts.map(ch => {
+    const max = Math.max(ch.a, ch.b) || 1;
+    const pa = (ch.a / max) * 100;
+    const pb = (ch.b / max) * 100;
+    return `
+      <div class="chart-row">
+        <div class="lbl">${ch.title}</div>
+        <div class="bar-wrap">
+          <div class="bar-id">A</div>
+          <div class="bar-track"><div class="bar-fill fill-a" style="width:${Math.max(pa, 8)}%"></div></div>
+          <div class="bar-val">${ch.fmt(ch.a)}</div>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar-id">B</div>
+          <div class="bar-track"><div class="bar-fill fill-b" style="width:${Math.max(pb, 8)}%"></div></div>
+          <div class="bar-val">${ch.fmt(ch.b)}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // Config summary
+  $('configSummary').innerHTML = `
+    <table style="font-size:0.8rem;">
+      <tr><th style="text-align:left;">Parameter</th><th>Kebijakan A</th><th>Kebijakan B</th></tr>
+      <tr><td>x (Batas Beli)</td><td>${pA.x} kg</td><td>${pB.x} kg</td></tr>
+      <tr><td>R (Kas Minimum)</td><td>${rp(pA.r)}</td><td>${rp(pB.r)}</td></tr>
+      <tr><td>z (Safety Stock)</td><td>${pA.z} kg</td><td>${pB.z} kg</td></tr>
+      <tr><td>Replikasi</td><td colspan="2">${pA.trials} hari</td></tr>
+      <tr><td>Kapasitas Freezer</td><td colspan="2">${pA.k} kg</td></tr>
+      <tr><td>Kas Awal</td><td colspan="2">${rp(pA.c0)}</td></tr>
+      <tr><td>Stok Awal</td><td colspan="2">${pA.i0} kg</td></tr>
+    </table>
+  `;
+}
+
+/* Init */
+loadPreset('default');
+</script>
+
+</body>
+</html>
